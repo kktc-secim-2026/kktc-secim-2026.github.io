@@ -99,4 +99,9 @@ td.shr{position:relative}
 a.cl{color:var(--accent2);cursor:pointer;text-decoration:underline;text-decoration-color:#b8c7e0;text-underline-offset:2px}
 a.cl:hover{text-decoration-color:var(--accent2)}
 .src{color:var(--ink3);font-size:12px}
+/* group switch */
+.grp{display:inline-flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px;margin:0 0 12px}
+.grp button{border:0;background:transparent;color:#cfd8e6;padding:6px 14px;border-radius:8px;font-weight:600}
+.grp button.on{background:#fff;color:var(--accent)}
+.stack.mini{height:14px;border-radius:4px}
 @media print{nav.tabs,.ctrl,.pager{display:none}section.page{display:block;page-break-after:always}}

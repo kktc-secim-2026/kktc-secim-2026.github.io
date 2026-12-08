@@ -2,8 +2,10 @@
 "use strict";
 const _raw=document.getElementById('data').textContent.trim();
 const _load = _raw.startsWith('{') ? Promise.resolve(JSON.parse(_raw)) : fetch(document.getElementById('data').dataset.src||'data.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
-_load.then(start).catch(e=>{document.querySelector('main').innerHTML='<div class="note warn">Veri yüklenemedi: '+String(e).replace(/</g,'&lt;')+'</div>';});
-function start(D){
+const _yraw=document.getElementById('ydata').textContent.trim();
+const _yload = _yraw.startsWith('{') ? Promise.resolve(JSON.parse(_yraw)) : fetch(document.getElementById('ydata').dataset.src||'yerel.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+Promise.all([_load,_yload]).then(([a,b])=>start(a,b)).catch(e=>{document.querySelector('main').innerHTML='<div class="note warn">Veri yüklenemedi: '+String(e).replace(/</g,'&lt;')+'</div>';});
+function start(D,Y){
 const _ld=document.getElementById('loading'); if(_ld) _ld.remove();
 let DL=null; try{ if(window.claude&&window.claude.use) window.claude.use('downloads').then(x=>{DL=x;}).catch(()=>{}); }catch(e){}
 const P = D.parties, NP = P.length, DISTS = D.dists;
@@ -154,7 +156,7 @@ function boxDetail(b){
       <div class="tw"><table><thead><tr><th>Aday</th><th>Parti</th><th>Aday olduğu ilçe</th><th class="n">Tercih</th></tr></thead><tbody>
       ${top.map(x=>`<tr><td>${esc(titleCase(x.c.n))} ${x.c.el?'<span class="tag-el">Seçildi</span>':''}</td><td>${pill(x.c.p)}</td><td>${esc(DLAB(DISTS[x.c.d]))}</td><td class="n">${fmt(x.v)}</td></tr>`).join('')}
       </tbody></table></div></div>`,
-    ()=>hbars(document.getElementById('dbBars'), P.map((p,j)=>({lab:pill(p),val:b.sh[j],mark:natSh[j],color:COL[p],txt:`${pct(b.sh[j])} <span class="muted">(${fmt(b.mu[j])})</span>`,tip:`<b>${esc(PNAME[p])}</b><br>${fmt(b.mu[j])} mühürlü pusula · ${pct(b.sh[j])}<br>Ülke geneli: ${pct(natSh[j])}`})).sort((a,c)=>c.val-a.val),{max:Math.max(60,...b.sh)}));
+    ()=>hbars(document.getElementById('dbBars'), P.map((p,j)=>({lab:pill(p),val:b.sh[j],mark:natSh[j],color:COL[p],txt:`${pct(b.sh[j])} <span class="muted">(${fmt(b.mu[j])})</span>`,tip:`<b>${esc(PNAME[p])}</b><br>${fmt(b.mu[j])} mühür · ${pct(b.sh[j])}<br>Ülke geneli: ${pct(natSh[j])}`})).sort((a,c)=>c.val-a.val),{max:Math.max(60,...b.sh)}));
 }
 function placeDetail(title,sub,list){
   const a=agg(list);
@@ -167,7 +169,7 @@ function placeDetail(title,sub,list){
     </div>
     <div class="card"><h3>Parti sonuçları</h3><div class="hint">Gri işaret: ülke geneli oran.</div><div id="plBars"></div></div>
     <div class="card"><h3>Sandıklar</h3><div class="tw"><table id="plBoxes"></table></div></div>`,()=>{
-      hbars(document.getElementById('plBars'),P.map((p,j)=>({lab:pill(p),val:a.sh[j],mark:natSh[j],color:COL[p],txt:pct(a.sh[j]),tip:`<b>${esc(PNAME[p])}</b><br>${fmt(a.mu[j])} mühürlü pusula · ${pct(a.sh[j])}<br>Ülke: ${pct(natSh[j])}`})).sort((x,y)=>y.val-x.val),{max:Math.max(60,...a.sh)});
+      hbars(document.getElementById('plBars'),P.map((p,j)=>({lab:pill(p),val:a.sh[j],mark:natSh[j],color:COL[p],txt:pct(a.sh[j]),tip:`<b>${esc(PNAME[p])}</b><br>${fmt(a.mu[j])} mühür · ${pct(a.sh[j])}<br>Ülke: ${pct(natSh[j])}`})).sort((x,y)=>y.val-x.val),{max:Math.max(60,...a.sh)});
       table({el:document.getElementById('plBoxes'),rows:()=>list,sort:{k:'no',dir:1},onRow:boxDetail,cols:[
         {k:'no',lab:'No',num:true},{k:'loc',lab:'Mahalle/Köy'},{k:'reg',lab:'Kayıtlı',num:true,fmt:fmt},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},
         {k:'lead',lab:'Birinci',html:(r)=>pill(r.lead)},...shareCols.slice(0,4)]});
@@ -203,9 +205,9 @@ function renderGenel(){
   const o=D.official;
   const k=[["Kayıtlı seçmen",fmt(NAT.reg),""],["Oy kullanan",fmt(NAT.voted),"katılım "+pct(NAT.turn,2)],["Geçerli pusula",fmt(NAT.valid),""],["Geçersiz pusula",fmt(NAT.inv),pct(NAT.invr,2)+" oy kullananın"],["Sandık",fmt(B.length),"tamamı açıldı"],["Aday",fmt(NC),"8 parti + 7 bağımsız"]];
   document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
-  document.getElementById('sysnote').innerHTML=`<b>Sistem hakkında kısa not:</b> Bu seçimde her pusula 50 oy değerinde (çarşaf liste). Bir parti mühürü, o partinin 50 adayının her birine 1 oy verir; seçmen ayrıca istediği ilçenin adaylarına tercih oyu verebilir. Partinin resmi oyu = mühürlü pusula × 50 (ör. CTP ${fmt(natMu[P.indexOf('CTP')])} × 50 = ${fmt(o.partyVotes.CTP)}). Resmi ilçe tabloları ülke toplamının ilçe sandalye sayısıyla orantılı payını gösterir; bu yüzden ilçelerin <i>gerçek</i> parti desteği aşağıda sandık verisinden ayrıca hesaplandı.`;
+  document.getElementById('sysnote').innerHTML=`<b>Resmi tablolar hakkında kısa not:</b> Sandık sonuçlarında her aday için "Mühür" ve "Tercih" oyları ayrı gösterilir; aynı partinin tüm adaylarının mühür sayısı eşittir. Partinin resmi oyu, mühür sayısının aday sayısıyla (50) çarpımına eşittir (ör. CTP ${fmt(natMu[P.indexOf('CTP')])} × 50 = ${fmt(o.partyVotes.CTP)}). Resmi ilçe tabloları ülke toplamının ilçe sandalye sayısıyla orantılı payını gösterir; bu yüzden ilçelerin <i>gerçek</i> parti desteği aşağıda sandık verisinden ayrıca hesaplandı.`;
   const rows=P.map((p,j)=>({p,j,sh:natSh[j]})).sort((a,b)=>b.sh-a.sh);
-  hbars(document.getElementById('partyBars'),rows.map(r=>({lab:pill(r.p),val:r.sh,color:COL[r.p],txt:`${pct(r.sh,2)}`,tip:`<b>${esc(PNAME[r.p])}</b><br>${fmt(natMu[r.j])} mühürlü pusula<br>${fmt(natMu[r.j]*50)} oy · ${pct(r.sh,2)}<br>${seatsBy[r.p]} milletvekili`})),{thr:5,max:45});
+  hbars(document.getElementById('partyBars'),rows.map(r=>({lab:pill(r.p),val:r.sh,color:COL[r.p],txt:`${pct(r.sh,2)}`,tip:`<b>${esc(PNAME[r.p])}</b><br>${fmt(natMu[r.j])} mühür<br>${fmt(natMu[r.j]*50)} oy · ${pct(r.sh,2)}<br>${seatsBy[r.p]} milletvekili`})),{thr:5,max:45});
   const order=['CTP','TDP','HP','DP','YDP','UBP','TAM','BY'];
   let seats=[]; order.forEach(p=>{for(let i=0;i<seatsBy[p];i++)seats.push(p);});
   document.getElementById('seatGrid').innerHTML=seats.map((p,i)=>`<span style="background:${COL[p]}" data-tip="<b>${esc(PNAME[p])}</b>: ${seatsBy[p]} sandalye"></span>`).join('');
@@ -216,7 +218,7 @@ function renderGenel(){
   const ptab=rows.map(r=>({...r}));
   table({el:document.getElementById('partyTable'),rows:()=>ptab,sort:{k:'sh',dir:-1},cols:[
     {k:'p',lab:'Parti',html:r=>`${pill(r.p)} <span class="small">${esc(PNAME[r.p])}</span>`},
-    {k:'mu',lab:'Mühürlü pusula',num:true,get:r=>natMu[r.j],fmt:fmt},
+    {k:'mu',lab:'Mühür',num:true,get:r=>natMu[r.j],fmt:fmt},
     {k:'oy',lab:'Oy (×50)',num:true,get:r=>natMu[r.j]*50,fmt:fmt},
     {k:'sh',lab:'Oran',num:true,fmt:v=>pct(v,2)},
     {k:'bar',lab:'Baraj',get:r=>r.sh,html:(r,v)=>v>=5?'<span class="muted">Geçti</span>':'<b>Altında</b>'},
@@ -240,7 +242,7 @@ function renderIlce(){
   document.getElementById('distKpis').innerHTML=[["Sandık",fmt(a.n),""],["Kayıtlı seçmen",fmt(a.reg),""],["Katılım",pct(a.turn),"ülke "+pct(NAT.turn)],["Geçersiz",pct(a.invr),"ülke "+pct(NAT.invr)],["Milletvekili",D.seats[d],""],["Birinci parti",esc(plab(a.lead)),"fark "+nf1.format(a.margin)+" puan"]]
     .map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
   document.getElementById('distBarsTitle').textContent=DLAB(d)+' — parti desteği';
-  hbars(document.getElementById('distBars'),P.map((p,j)=>({lab:pill(p),val:a.sh[j],mark:natSh[j],color:COL[p],txt:pct(a.sh[j]),tip:`<b>${esc(PNAME[p])}</b><br>${fmt(a.mu[j])} mühürlü pusula · ${pct(a.sh[j],2)}<br>Ülke: ${pct(natSh[j],2)}`})).sort((x,y)=>y.val-x.val),{max:50});
+  hbars(document.getElementById('distBars'),P.map((p,j)=>({lab:pill(p),val:a.sh[j],mark:natSh[j],color:COL[p],txt:pct(a.sh[j]),tip:`<b>${esc(PNAME[p])}</b><br>${fmt(a.mu[j])} mühür · ${pct(a.sh[j],2)}<br>Ülke: ${pct(natSh[j],2)}`})).sort((x,y)=>y.val-x.val),{max:50});
   const mps=D.elected.filter(e=>e.dist===d);
   document.getElementById('distMPs').innerHTML=`<thead><tr><th>Parti</th><th>Aday</th><th class="n">Tercih</th><th class="n">Toplam</th></tr></thead><tbody>${mps.map(e=>`<tr class="click" data-n="${esc(e.p+'|'+e.n)}"><td>${pill(e.p)}</td><td>${esc(titleCase(e.n))}</td><td class="n">${fmt(e.te)}</td><td class="n">${fmt(e.to)}</td></tr>`).join('')}</tbody>`;
   document.querySelectorAll('#distMPs tr.click').forEach(tr=>tr.onclick=()=>{const [p,n]=tr.dataset.n.split('|'); const c=C.find(c=>c.p===p&&c.n===n); c&&candDetail(c);});
@@ -333,7 +335,7 @@ function renderTercih(){
   const rows=P.map((p,j)=>{const cs=C.filter(c=>c.p===p); const t=cs.reduce((a,c)=>a+c.t,0); const home=cs.reduce((a,c)=>a+ctd[c.i][c.d],0);
     const top=cs.slice().sort((a,b)=>b.t-a.t)[0]; return {p,t,per:t/natMu[j],home:t?home/t*100:0,top};});
   table({el:document.getElementById('tpTable'),rows:()=>rows,sort:{k:'per',dir:-1},cols:[
-    {k:'p',lab:'Parti',html:r=>pill(r.p)},{k:'t',lab:'Toplam tercih',num:true,fmt:fmt},{k:'per',lab:'Pusula başına',num:true,fmt:v=>nf2.format(v)},
+    {k:'p',lab:'Parti',html:r=>pill(r.p)},{k:'t',lab:'Toplam tercih',num:true,fmt:fmt},{k:'per',lab:'Mühür başına',num:true,fmt:v=>nf2.format(v)},
     {k:'home',lab:'Seçmenin kendi ilçe adayına',num:true,fmt:v=>pct(v)},{k:'top',lab:'En çok tercih alan',get:r=>r.top.t,html:r=>`${esc(titleCase(r.top.n))} <span class="muted">${fmt(r.top.t)}</span>`}]});
   const top=C.filter(c=>c.p!=='BAĞ').sort((a,b)=>b.t-a.t).slice(0,20);
   hbars(document.getElementById('topTercih'),top.map(c=>({lab:`${esc(titleCase(c.n))}`,labPlain:c.n,val:c.t,color:COL[c.p],txt:fmt(c.t),tip:`<b>${esc(titleCase(c.n))}</b><br>${esc(PNAME[c.p])} · ${esc(DLAB(DISTS[c.d]))}<br>${fmt(c.t)} tercih${c.el?' · seçildi':''}`})));
@@ -359,14 +361,14 @@ function renderDikkat(){
   const big=B.filter(b=>b.sm>=50);
   const html=
    `<div class="note warn"><b>Kayıtlı seçmenden fazla oy kullanılan ${over.length} sandık var.</b> ${over.map(b=>`${esc(DLAB(DISTS[b.di]))} ${b.no} (${esc(b.loc)}): ${fmt(b.reg)} kayıtlı, ${fmt(b.voted)} oy kullanan — katılım ${pct(b.turn)}`).join('; ')}. Bu sandıklarda başka yerde kayıtlı görevlilerin oy kullanması ya da veri girişi farkı olabilir; resmi tutanakla karşılaştırılması önerilir.</div>`+
-   `<div class="note">Parti mühürü taşımayan geçerli pusula sayısı: <b>${fmt(noSeal)}</b> (geçerli ${fmt(NAT.valid)} − mühürlü ${fmt(NAT.sm)}). Bunlar yalnızca bağımsız adaya ya da yalnızca tercih işaretlenmiş pusulalar olabilir. Konum bilgisi bulunamayan sandık: ${noLoc.map(b=>esc(DLAB(DISTS[b.di]))+' '+b.no).join(', ')} (yerel seçim çıktılarında yer almıyor).</div>`+
+   `<div class="note">Geçerli Oy Pusulası Sayısı ile partilerin mühür toplamı arasındaki fark: <b>${fmt(noSeal)}</b> (${fmt(NAT.valid)} − ${fmt(NAT.sm)}). Konum bilgisi bulunamayan sandık: ${noLoc.map(b=>esc(DLAB(DISTS[b.di]))+' '+b.no).join(', ')} (yerel seçim çıktılarında yer almıyor).</div>`+
    `<div class="grid g2">`+
    mini('Geçersiz oy oranı en yüksek 10 sandık','',B.slice().sort((a,b)=>b.invr-a.invr).slice(0,10),[['Oy kul.',b=>fmt(b.voted)],['Geçersiz',b=>fmt(b.inv)],['Oran',b=>pct(b.invr)]])+
    mini('Katılımı en düşük 10 sandık','',B.slice().sort((a,b)=>a.turn-b.turn).slice(0,10),[['Kayıtlı',b=>fmt(b.reg)],['Oy kul.',b=>fmt(b.voted)],['Katılım',b=>pct(b.turn)]])+
    mini('Katılımı en yüksek 10 sandık','',B.slice().sort((a,b)=>b.turn-a.turn).slice(0,10),[['Kayıtlı',b=>fmt(b.reg)],['Oy kul.',b=>fmt(b.voted)],['Katılım',b=>pct(b.turn)]])+
-   mini('Tek partinin en baskın olduğu 10 sandık','En az 50 mühürlü pusula.',big.slice().sort((a,b)=>Math.max(...b.sh)-Math.max(...a.sh)).slice(0,10),[['Birinci',b=>pill(b.lead)],['Oran',b=>pct(Math.max(...b.sh))]])+
-   mini('En çekişmeli 10 sandık','İlk iki parti arasındaki fark en az olanlar (en az 50 mühürlü pusula).',big.slice().sort((a,b)=>a.margin-b.margin).slice(0,10),[['Birinci',b=>leadH(b)],['Fark',b=>b.tie?'<b>Eşit</b>':nf1.format(b.margin)+' puan']])+
-   mini('Ülke sonucuna en çok benzeyen 10 sandık','Parti oranları ülke geneline en yakın sandıklar ("minyatür KKTC").',big.map(b=>({b,d:b.sh.reduce((a,x,j)=>a+Math.abs(x-natSh[j]),0)})).sort((x,y)=>x.d-y.d).slice(0,10).map(x=>Object.assign(x.b,{_d:x.d})),[['Toplam sapma',b=>nf1.format(b._d)+' puan']])+
+   mini('Tek partinin en baskın olduğu 10 sandık','Mühür toplamı en az 50 olan sandıklar.',big.slice().sort((a,b)=>Math.max(...b.sh)-Math.max(...a.sh)).slice(0,10),[['Birinci',b=>pill(b.lead)],['Oran',b=>pct(Math.max(...b.sh))]])+
+   mini('En çekişmeli 10 sandık','İlk iki parti arasındaki fark en az olanlar (mühür toplamı en az 50 olan sandıklar).',big.slice().sort((a,b)=>a.margin-b.margin).slice(0,10),[['Birinci',b=>leadH(b)],['Fark',b=>b.tie?'<b>Eşit</b>':nf1.format(b.margin)+' puan']])+
+   mini('Ülke sonucuna en çok benzeyen 10 sandık','Parti oranları ülke geneline en yakın sandıklar.',big.map(b=>({b,d:b.sh.reduce((a,x,j)=>a+Math.abs(x-natSh[j]),0)})).sort((x,y)=>x.d-y.d).slice(0,10).map(x=>Object.assign(x.b,{_d:x.d})),[['Toplam sapma',b=>nf1.format(b._d)+' puan']])+
    `</div>`;
   document.getElementById('dikkatBody').innerHTML=html;
   document.querySelectorAll('#dikkatBody tr.click').forEach(tr=>tr.onclick=()=>boxDetail(B[+tr.dataset.k]));
@@ -387,24 +389,192 @@ function renderYontem(){
   </ul>
   <h3>Tanımlar</h3>
   <ul>
-    <li><b>Parti oranı</b>: partinin mühürlü pusulası ÷ tüm parti mühürlü pusulaları. Ülke geneli için resmi yüzdeyle aynıdır.</li>
+    <li><b>Parti oranı</b>: partinin mühür sayısı ÷ tüm partilerin mühür toplamı. Ülke geneli için resmi yüzdeyle aynıdır.</li>
     <li><b>Katılım</b>: oy kullanan ÷ kayıtlı seçmen. <b>Geçersiz oranı</b>: geçersiz pusula ÷ oy kullanan.</li>
-    <li><b>Tercih</b>: adaya verilen karma/tercih oyu. Parti içi sıralama mühür eşit olduğundan tercihle belirlenir.</li>
+    <li><b>Tercih</b>: resmi tablolardaki "Tercih" sütunu. Parti içi sıralama mühür eşit olduğundan tercihle belirlenir.</li>
     <li><b>Sıra değişimi</b>: pusula sırası − tercih sonrası parti içi sıra (aynı parti, aynı ilçe listesi).</li>
     <li><b>Fark</b>: birinci ile ikinci parti arasındaki yüzde puanı farkı.</li>
   </ul>
   <p class="muted small">Sonuçlar resmi PDF'lerdeki rakamlardır; buradaki türetilmiş göstergeler (ilçe/mahalle oranları, akışlar, sıralamalar) bu rakamlardan hesaplanmıştır.</p>`;
 }
 
+// ================= YEREL SEÇİMLER =================
+const YB = Y.bels.map((b,i)=>Object.assign({},b,{i,name:titleCase(b.n)}));
+const YX = Y.boxes;
+const isInd = p => p.startsWith('BAĞ');
+const plabY = p => isInd(p) ? 'Bağımsız' : plab(p);
+const pillY = p => isInd(p) ? `<span class="pill" style="background:${COL['BAĞ']}" title="${esc(p)}">Bağımsız</span>` : pill(p);
+const share = (v,t) => t ? v/t*100 : 0;
+const turnTxt = (voted,reg) => pct(share(voted,reg));
+// milletvekilliği sonucunu aynı belediyenin sandıklarından hesapla (karşılaştırma için)
+const mvBel = {}; YB.forEach(b=>{ mvBel[b.i]=agg(B.filter(x=>x.bel===b.n)); });
+// belediye başkanlığı özetleri
+YB.forEach(b=>{
+  if(!b.bb) return;
+  const c=b.bb.c.map(([n,p,v])=>({n,p,v})); const tot=c.reduce((a,x)=>a+x.v,0);
+  const s=c.slice().sort((a,b2)=>b2.v-a.v);
+  b.bbx={c,tot,win:s[0],sec:s[1]||null,margin:s[0].v-(s[1]?s[1].v:0),share:share(s[0].v,tot),h:b.bb.h};
+});
+// belediye meclisi özetleri
+YB.forEach(b=>{
+  const m=b.bmu; const votes=m.parties.map((p,j)=>m.mu[j]*m.len[j]); const tv=votes.reduce((a,x)=>a+x,0);
+  m.votes=votes; m.tv=tv; m.sh=votes.map(v=>share(v,tv));
+  const bx=YX.filter(x=>x.bel===b.i); m.voted=bx.reduce((a,x)=>a+x.bmu[0],0); m.valid=bx.reduce((a,x)=>a+x.bmu[1],0); m.inv=bx.reduce((a,x)=>a+x.bmu[2],0); m.reg=bx.reduce((a,x)=>a+x.reg,0); m.nbox=bx.length;
+  m.C=m.cands.map(([p,o,n,t,rank,el])=>({p,o,n,t,rank,el:!!el,mu:m.mu[m.parties.indexOf(p)],move:o-rank}));
+});
+const seatStack = m => `<div class="stack mini">${m.parties.map((p,j)=>m.seats[j]?`<div style="flex:${m.seats[j]};background:${COL[p]}" data-tip="<b>${esc(plab(p))}</b>: ${m.seats[j]} / ${m.S} üye"></div>`:'').join('')}</div>`;
+const belOpts = (withBB) => YB.map(b=>[b.i, b.name+' ('+DLAB(DISTS[b.d])+')'+(withBB&&!b.bb?' — veri yok':'')]);
+
+function belDetail(i){
+  const b=YB[i], m=b.bmu, mv=mvBel[i];
+  const bb=b.bbx;
+  openDrawer(`<div class="eyebrow muted small">${esc(DLAB(DISTS[b.d]))} İlçesi</div><h2>${esc(b.name)} Belediyesi</h2>
+    ${bb?`<div class="card"><h3>Belediye başkanlığı</h3><div class="hint">Gri işaret: adayın partisinin aynı sandıklarda milletvekilliği seçimindeki oranı.</div><div id="bdBB"></div></div>`:`<div class="note warn">Bu belediyenin başkanlık sonucu elimizdeki dosyalarda yer almıyor.</div>`}
+    <div class="card"><h3>Belediye meclisi (${m.S} üye)</h3>${seatStack(m)}<div class="legend">${m.parties.map((p,j)=>m.seats[j]?`<span><span class="sw" style="background:${COL[p]}"></span>${esc(plab(p))} <b>${m.seats[j]}</b></span>`:'').join('')}</div>
+      <div class="tw" style="margin-top:12px"><table><thead><tr><th>Parti</th><th>Üye</th><th class="n">Tercih</th></tr></thead><tbody>${m.C.filter(c=>c.el).sort((a,c)=>m.parties.indexOf(a.p)-m.parties.indexOf(c.p)||a.rank-c.rank).map(c=>`<tr><td>${pill(c.p)}</td><td>${esc(titleCase(c.n))}</td><td class="n">${fmt(c.t)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="ctrl"><button data-go="y-baskan">Başkanlık sandık sonuçları →</button><button data-go="y-meclis">Meclis ayrıntıları →</button></div>`,
+  ()=>{
+    if(bb) hbars(document.getElementById('bdBB'), bb.c.slice().sort((a,c)=>c.v-a.v).map(x=>{const j=P.indexOf(x.p); return {lab:pillY(x.p)+' '+esc(titleCase(x.n)),labPlain:x.n,val:share(x.v,bb.tot),mark:j>=0?mv.sh[j]:null,color:COL[isInd(x.p)?'BAĞ':x.p],txt:`${pct(share(x.v,bb.tot))} <span class="muted">(${fmt(x.v)})</span>`,tip:`<b>${esc(titleCase(x.n))}</b> (${esc(plabY(x.p))})<br>${fmt(x.v)} oy · ${pct(share(x.v,bb.tot),2)}${j>=0?`<br>${esc(plab(x.p))} milletvekilliğinde (aynı sandıklar): ${pct(mv.sh[j],2)}`:''}`};}),{max:100});
+    drBody.querySelectorAll('button[data-go]').forEach(btn=>btn.onclick=()=>{ yBel=i; drawer.classList.remove('on'); location.hash='#'+btn.dataset.go; });
+  });
+}
+
+// ---------- Yerel özet ----------
+let yBel = YB.findIndex(b=>b.n==='LEFKOŞA');
+function renderYOzet(){
+  const withBB=YB.filter(b=>b.bbx);
+  const byP={}; withBB.forEach(b=>{const k=plabY(b.bbx.win.p); byP[k]=(byP[k]||0)+1;});
+  const seats={}; let S=0; YB.forEach(b=>{S+=b.bmu.S; b.bmu.parties.forEach((p,j)=>seats[p]=(seats[p]||0)+b.bmu.seats[j]);});
+  document.getElementById('yKpis').innerHTML=[
+    ['Belediye',fmt(YB.length),withBB.length+' başkanlık sonucu mevcut'],
+    ['Belediye başkanlığı',Object.entries(byP).sort((a,c)=>c[1]-a[1]).map(([k,v])=>esc(k)+' '+v).join(' · '),''],
+    ['Belediye meclis üyesi',fmt(S),Object.entries(seats).filter(e=>e[1]).sort((a,c)=>c[1]-a[1]).map(([k,v])=>esc(plab(k))+' '+v).join(' · ')],
+    ['Muhtarlık seçimi',fmt(Y.mu.length),fmt(Y.mu.reduce((a,u)=>a+u.boxes.length,0))+' sandık'],
+    ['İhtiyar heyeti seçimi',fmt(Y.ih.length),'pusula başına 4 aday'],
+    ['Sandık',fmt(YX.length),'yerel seçim yapılan']
+  ].map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v" style="font-size:${x[1].length>12?'16px':'22px'}">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
+  hbars(document.getElementById('ySeats'),Object.entries(seats).filter(e=>e[1]).sort((a,c)=>c[1]-a[1]).map(([p,v])=>({lab:pill(p),val:v,color:COL[p],txt:`${fmt(v)} <span class="muted">(${pct(share(v,S))})</span>`,tip:`<b>${esc(plab(p))}</b>: 18 belediyede toplam ${v} meclis üyesi`})));
+  hbars(document.getElementById('yMayors'),Object.entries(byP).sort((a,c)=>c[1]-a[1]).map(([k,v])=>{const p=k==='Bağımsız'?'BAĞ':(k==='TAM Parti'?'TAM':k); return {lab:k==='Bağımsız'?pillY('BAĞ'):pill(p),val:v,color:COL[p],txt:fmt(v),tip:`<b>${esc(k)}</b>: ${v} belediye başkanlığı`};}));
+  const rows=YB.map(b=>({b,name:b.name,d:b.d,win:b.bbx?b.bbx.win:null,sh:b.bbx?b.bbx.share:-1,mg:b.bbx?b.bbx.margin:-1,turn:b.bbx?share(b.bbx.h[2],b.bbx.h[1]):-1,S:b.bmu.S,mv:mvBel[b.i].lead}));
+  table({el:document.getElementById('yBelTable'),rows:()=>rows,sort:{k:'d',dir:1},onRow:r=>belDetail(r.b.i),cols:[
+    {k:'name',lab:'Belediye'},{k:'d',lab:'İlçe',get:r=>r.d*100+r.b.i,html:r=>esc(DLAB(DISTS[r.d]))},
+    {k:'mayor',lab:'Belediye başkanı',get:r=>r.win?r.win.n:'',html:r=>r.win?esc(titleCase(r.win.n)):'<span class="muted">veri yok</span>'},
+    {k:'party',lab:'Parti',get:r=>r.win?plabY(r.win.p):'',html:r=>r.win?pillY(r.win.p):'—'},
+    {k:'sh',lab:'Oy oranı',num:true,fmt:v=>v<0?'—':pct(v)},{k:'mg',lab:'Fark (oy)',num:true,fmt:v=>v<0?'—':fmt(v)},
+    {k:'turn',lab:'Katılım',num:true,fmt:v=>v<0?'—':pct(v)},
+    {k:'S',lab:'Meclis',num:true,html:r=>`<div style="min-width:150px">${seatStack(r.b.bmu)}</div>`},
+    {k:'mv',lab:'Milletvekilliğinde birinci',html:r=>pill(r.mv)}]});
+  // meclis matrisi
+  const allP=['CTP','UBP','TDP','DP','YDP','TAM'];
+  document.getElementById('ySeatMatrix').innerHTML=`<thead><tr><th>Belediye</th>${allP.map(p=>`<th class="n">${esc(plab(p))}</th>`).join('')}<th class="n">Toplam</th></tr></thead><tbody>${YB.map(b=>`<tr><td>${esc(b.name)}</td>${allP.map(p=>{const j=b.bmu.parties.indexOf(p); const v=j<0?null:b.bmu.seats[j]; return `<td class="n" style="${v?`background:${COL[p]}${v*2>b.bmu.S?'55':'22'}`:''}">${v==null?'<span class="muted">·</span>':v}</td>`;}).join('')}<td class="n"><b>${b.bmu.S}</b></td></tr>`).join('')}<tr><td><b>Toplam</b></td>${allP.map(p=>`<td class="n"><b>${fmt(seats[p]||0)}</b></td>`).join('')}<td class="n"><b>${fmt(S)}</b></td></tr></tbody>`;
+}
+
+// ---------- Belediye başkanlığı ----------
+function renderYBaskan(){
+  const sel=document.getElementById('ybSel');
+  if(!sel.options.length){ sel.innerHTML=opt(belOpts(true)); sel.onchange=()=>{yBel=+sel.value; renderYBaskan();}; }
+  sel.value=yBel; const b=YB[yBel], bb=b.bbx, out=document.getElementById('ybBody');
+  if(!bb){ out.innerHTML=`<div class="note warn">${esc(b.name)} Belediyesi'nin başkanlık sonucu elimizdeki dosyalarda (ilçe özeti, kazananlar listesi ve sandık dosyası) yer almıyor.</div>`; return; }
+  const mv=mvBel[b.i];
+  out.innerHTML=`<div class="kpis">${[['Kazanan',esc(titleCase(bb.win.n)),plabY(bb.win.p)+' · '+pct(bb.share)],['Fark',fmt(bb.margin)+' oy',bb.sec?'ikinci: '+esc(titleCase(bb.sec.n)):''],['Sandık',fmt(bb.h[0]),''],['Kayıtlı',fmt(bb.h[1]),''],['Katılım',turnTxt(bb.h[2],bb.h[1]),fmt(bb.h[2])+' oy'],['Geçersiz',pct(share(bb.h[4],bb.h[2])),fmt(bb.h[4])+' pusula']].map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v" style="font-size:${String(x[1]).length>14?'16px':'22px'}">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('')}</div>
+    <div class="card"><h3>Adaylar</h3><div class="hint">Gri işaret: adayın partisinin aynı sandıklarda milletvekilliği seçimindeki oranı (bağımsızlarda yok).</div><div id="ybBars"></div></div>
+    <div class="card"><h3>Mahalle / köy sonuçları</h3><div class="tw"><table id="ybMah"></table></div></div>
+    <div class="card"><h3>Sandık sonuçları</h3><div class="tw"><table id="ybBox"></table></div></div>`;
+  hbars(document.getElementById('ybBars'),bb.c.slice().sort((a,c)=>c.v-a.v).map(x=>{const j=P.indexOf(x.p); return {lab:pillY(x.p)+' '+esc(titleCase(x.n)),labPlain:x.n,val:share(x.v,bb.tot),mark:j>=0?mv.sh[j]:null,color:COL[isInd(x.p)?'BAĞ':x.p],txt:`${pct(share(x.v,bb.tot))} <span class="muted">(${fmt(x.v)})</span>`,tip:`<b>${esc(titleCase(x.n))}</b> (${esc(plabY(x.p))})<br>${fmt(x.v)} oy · ${pct(share(x.v,bb.tot),2)}${j>=0?`<br>${esc(plab(x.p))} milletvekilliğinde: ${pct(mv.sh[j],2)}`:''}`};}),{max:100});
+  const bx=YX.filter(x=>x.bel===b.i&&x.bb);
+  const candCols=bb.c.map((x,j)=>({k:'c'+j,lab:esc(titleCase(x.n).split(' ').slice(-1)[0])+' %',num:true,get:r=>share(r.v[j],r.valid),fmt:v=>nf1.format(v),style:(r,v)=>`background:linear-gradient(90deg, ${COL[isInd(x.p)?'BAĞ':x.p]}2e ${Math.min(100,v)}%, transparent ${Math.min(100,v)}%)`}));
+  const winOf=r=>{const s=r.v.map((v,j)=>[v,j]).sort((a,c)=>c[0]-a[0]); return s.length>1&&s[0][0]===s[1][0]?null:bb.c[s[0][1]];};
+  const g={}; bx.forEach(x=>{const k=x.mah; const e=(g[k] ||= {mah:titleCase(k),n:0,reg:0,voted:0,inv:0,v:bb.c.map(()=>0)}); e.n++; e.reg+=x.reg; e.voted+=x.bb[0]; e.inv+=x.bb[2]; x.bb[3].forEach((v,j)=>e.v[j]+=v);});
+  const mrows=Object.values(g).map(e=>Object.assign(e,{valid:e.v.reduce((a,x)=>a+x,0)}));
+  const baseCols=[{k:'reg',lab:'Kayıtlı',num:true,fmt:fmt},{k:'turn',lab:'Katılım',num:true,get:r=>share(r.voted,r.reg),fmt:v=>pct(v)},{k:'w',lab:'Birinci',get:r=>{const w=winOf(r);return w?w.n:'';},html:r=>{const w=winOf(r);return w?pillY(w.p):'<span class="muted">eşit</span>';}}];
+  table({el:document.getElementById('ybMah'),rows:()=>mrows,sort:{k:'reg',dir:-1},cols:[{k:'mah',lab:'Mahalle/Köy'},{k:'n',lab:'Sandık',num:true},...baseCols,...candCols]});
+  const brows=bx.map(x=>({no:x.no,mah:titleCase(x.mah),reg:x.reg,voted:x.bb[0],inv:x.bb[2],valid:x.bb[1],v:x.bb[3]}));
+  table({el:document.getElementById('ybBox'),rows:()=>brows,sort:{k:'no',dir:1},cols:[{k:'no',lab:'No',num:true,asc:true},{k:'mah',lab:'Mahalle/Köy'},...baseCols,{k:'invr',lab:'Geçersiz',num:true,get:r=>share(r.inv,r.voted),fmt:v=>pct(v)},...candCols]});
+}
+
+// ---------- Belediye meclisi ----------
+let ymParty='';
+function renderYMeclis(){
+  const sel=document.getElementById('ymSel');
+  if(!sel.options.length){ sel.innerHTML=opt(belOpts(false)); sel.onchange=()=>{yBel=+sel.value; ymParty=''; renderYMeclis();}; }
+  sel.value=yBel; const b=YB[yBel], m=b.bmu, out=document.getElementById('ymBody');
+  out.innerHTML=`<div class="kpis">${[['Meclis üyesi',fmt(m.S),''],['Sandık',fmt(m.nbox),''],['Kayıtlı',fmt(m.reg),''],['Katılım',turnTxt(m.voted,m.reg),fmt(m.voted)+' oy'],['Geçersiz',pct(share(m.inv,m.voted)),fmt(m.inv)+' pusula']].map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('')}</div>
+   <div class="grid g2"><div class="card"><h3>Partiler</h3><div class="hint">Oy = mühür × partinin aday sayısı (resmi tablodaki hesap).</div><div class="tw"><table id="ymParties"></table></div></div>
+   <div class="card"><h3>Seçilen meclis üyeleri</h3>${seatStack(m)}<div class="tw" style="margin-top:10px"><table id="ymEl"></table></div></div></div>
+   <div class="card"><h3>Tüm adaylar</h3><div class="ctrl" id="ymPChips"></div><div class="tw"><table id="ymCands"></table></div></div>
+   <div class="card"><h3>Sandıklarda parti oranları</h3><div class="hint">Partinin mühür sayısının sandıktaki mühür toplamına oranı.</div><div class="tw"><table id="ymBox"></table></div></div>`;
+  const prow=m.parties.map((p,j)=>({p,len:m.len[j],mu:m.mu[j],v:m.votes[j],sh:m.sh[j],s:m.seats[j]}));
+  table({el:document.getElementById('ymParties'),rows:()=>prow,sort:{k:'v',dir:-1},cols:[{k:'p',lab:'Parti',html:r=>pill(r.p)},{k:'len',lab:'Aday',num:true},{k:'mu',lab:'Mühür',num:true,fmt:fmt},{k:'v',lab:'Oy',num:true,fmt:fmt},{k:'sh',lab:'Oran',num:true,fmt:v=>pct(v,2)},{k:'s',lab:'Üye',num:true}]});
+  const el=m.C.filter(c=>c.el);
+  table({el:document.getElementById('ymEl'),rows:()=>el,sort:{k:'p',dir:1},cols:[{k:'p',lab:'Parti',get:r=>m.parties.indexOf(r.p)*100+r.rank,html:r=>pill(r.p)},{k:'n',lab:'Üye',html:r=>esc(titleCase(r.n))},{k:'t',lab:'Tercih',num:true,fmt:fmt},{k:'o',lab:'Pusula → sıra',num:true,html:r=>`${r.o} → ${r.rank}`}]});
+  document.getElementById('ymPChips').innerHTML=`<button data-p="" class="${ymParty===''?'on':''}">Tümü</button>`+m.parties.map(p=>`<button data-p="${p}" class="${ymParty===p?'on':''}">${esc(plab(p))}</button>`).join('');
+  const ct=table({el:document.getElementById('ymCands'),rows:()=>m.C.filter(c=>!ymParty||c.p===ymParty),sort:{k:'t',dir:-1},cols:[
+    {k:'n',lab:'Aday',html:r=>esc(titleCase(r.n))+(r.el?' <span class="tag-el">Seçildi</span>':'')},{k:'p',lab:'Parti',html:r=>pill(r.p)},
+    {k:'o',lab:'Pusula sırası',num:true,asc:true},{k:'t',lab:'Tercih',num:true,fmt:fmt},{k:'tot',lab:'Mühür + tercih',num:true,get:r=>r.mu+r.t,fmt:fmt},
+    {k:'rank',lab:'Parti içi sıra',num:true,asc:true},{k:'move',lab:'Sıra değişimi',num:true,html:(r,v)=>v>0?`<span style="color:#1e6b34">▲ ${v}</span>`:v<0?`<span style="color:#a12a2a">▼ ${-v}</span>`:'<span class="muted">0</span>'}]});
+  document.querySelectorAll('#ymPChips button').forEach(btn=>btn.onclick=()=>{ymParty=btn.dataset.p; document.querySelectorAll('#ymPChips button').forEach(x=>x.classList.toggle('on',x===btn)); ct.reset();});
+  const bx=YX.filter(x=>x.bel===b.i).map(x=>{const sm=x.bmu[3].reduce((a,v)=>a+v,0); return {no:x.no,mah:titleCase(x.mah),reg:x.reg,voted:x.bmu[0],inv:x.bmu[2],mu:x.bmu[3],sm};});
+  table({el:document.getElementById('ymBox'),rows:()=>bx,sort:{k:'no',dir:1},cols:[{k:'no',lab:'No',num:true,asc:true},{k:'mah',lab:'Mahalle/Köy'},{k:'reg',lab:'Kayıtlı',num:true,fmt:fmt},{k:'turn',lab:'Katılım',num:true,get:r=>share(r.voted,r.reg),fmt:v=>pct(v)},{k:'invr',lab:'Geçersiz',num:true,get:r=>share(r.inv,r.voted),fmt:v=>pct(v)},
+    ...m.parties.map((p,j)=>({k:'p'+j,lab:esc(plab(p))+' %',num:true,get:r=>share(r.mu[j],r.sm),fmt:v=>nf1.format(v),style:(r,v)=>`background:linear-gradient(90deg, ${COL[p]}2e ${Math.min(100,v)}%, transparent ${Math.min(100,v)}%)`}))]});
+}
+
+// ---------- Muhtarlık & ihtiyar heyeti ----------
+const unitName = u => titleCase(u.mah);
+function unitStats(u,top){
+  const s=u.c.map(([n,v],j)=>({n,v,j})).sort((a,c)=>c.v-a.v); const tot=u.c.reduce((a,x)=>a+x[1],0);
+  const r={u,d:u.d,bel:YB[u.bel].name,mah:unitName(u),nc:u.c.length,turn:share(u.h[2],u.h[1]),reg:u.h[1],nbox:u.h[0],s,tot};
+  if(top){ r.k=Math.min(top,s.length); r.gap=s.length>top? s[top-1].v-s[top].v : null; r.tie=r.gap===0; }
+  else { r.win=s[0]; r.sec=s[1]||null; r.mg=s[0].v-(s[1]?s[1].v:0); r.sh=share(s[0].v,tot); r.tie=!!(s[1]&&r.mg===0); }
+  return r;
+}
+function unitDetail(r,kind){
+  const u=r.u, top=kind==='ih'?4:1;
+  openDrawer(`<div class="eyebrow muted small">${esc(DLAB(DISTS[u.d]))} · ${esc(r.bel)} Belediyesi · ${kind==='ih'?'İhtiyar heyeti':'Muhtarlık'}</div><h2>${esc(r.mah)}</h2>
+   <div class="kpis">${[['Sandık',fmt(u.h[0])],['Kayıtlı',fmt(u.h[1])],['Katılım',turnTxt(u.h[2],u.h[1])],['Geçersiz',pct(share(u.h[4],u.h[2]))]].map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div>
+   ${kind==='ih'&&r.tie?`<div class="note warn">4. ve 5. sıradaki adaylar eşit oy aldı.</div>`:''}
+   <div class="card"><h3>Adaylar</h3><div class="hint">${kind==='ih'?'Her pusulada 4 aday işaretlenir; oran = adayın oyu ÷ geçerli pusula. En çok oy alan 4 aday işaretli.':'Oran = adayın oyu ÷ geçerli oy.'}</div><div id="udBars"></div></div>
+   ${u.boxes.length>1?`<div class="card"><h3>Sandıklar</h3><div class="tw"><table><thead><tr><th>Sandık</th><th class="n">Oy kul.</th>${u.c.map(c=>`<th class="n">${esc(titleCase(c[0]).split(' ').slice(-1)[0])}</th>`).join('')}</tr></thead><tbody>${u.boxes.map(x=>`<tr><td>${esc(DLAB(DISTS[u.d]))} ${x[0]}</td><td class="n">${fmt(x[1])}</td>${x[4].map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}`,
+  ()=>{ const base=kind==='ih'?u.h[3]:r.tot;
+    hbars(document.getElementById('udBars'),r.s.map((x,k)=>({lab:esc(titleCase(x.n))+(k<top&&!(kind==='mu'&&r.tie)?` <span class="tag-el">${kind==='ih'?'En çok oy alan 4':'Kazanan'}</span>`:''),labPlain:x.n,val:share(x.v,base),color:k<top?'var(--accent2)':'#aab3c2',txt:`${fmt(x.v)} <span class="muted">(${pct(share(x.v,base))})</span>`,tip:`<b>${esc(titleCase(x.n))}</b>: ${fmt(x.v)} oy`})),{max:100}); });
+}
+function unitPage(kind){
+  const P_=kind==='mu'?'ymu':'yih', data=kind==='mu'?Y.mu:Y.ih;
+  const rows=data.map(u=>unitStats(u,kind==='ih'?4:0));
+  const ds=document.getElementById(P_+'Dist'), bs=document.getElementById(P_+'Bel'), q=document.getElementById(P_+'Q');
+  if(ds.options.length) return;
+  ds.innerHTML=opt(DISTS.map((d,i)=>[i,DLAB(d)]),'Tümü');
+  const fb=()=>{bs.innerHTML=opt([...new Set(rows.filter(r=>ds.value===''||r.d===+ds.value).map(r=>r.bel))].sort((a,c)=>a.localeCompare(c,'tr')).map(x=>[x,x]),'Tümü');}; fb();
+  const flt=()=>{const qq=q.value.trim().toLocaleLowerCase('tr-TR'); return rows.filter(r=>(ds.value===''||r.d===+ds.value)&&(bs.value===''||r.bel===bs.value)&&(!qq||r.mah.toLocaleLowerCase('tr-TR').includes(qq)||r.s.some(x=>x.n.toLocaleLowerCase('tr-TR').includes(qq))));};
+  const cols = kind==='mu' ? [
+    {k:'d',lab:'İlçe',get:r=>r.d,html:r=>esc(DLAB(DISTS[r.d]))},{k:'bel',lab:'Belediye'},{k:'mah',lab:'Muhtarlık'},{k:'nc',lab:'Aday',num:true},
+    {k:'win',lab:'Kazanan',get:r=>r.win.n,html:r=>esc(titleCase(r.win.n))},{k:'wv',lab:'Oy',num:true,get:r=>r.win.v,fmt:fmt},{k:'sh',lab:'Oran',num:true,fmt:v=>pct(v)},
+    {k:'sec',lab:'İkinci',get:r=>r.sec?r.sec.n:'',html:r=>r.sec?esc(titleCase(r.sec.n)):'—'},{k:'mg',lab:'Fark (oy)',num:true,fmt:(v,r)=>r.sec?fmt(v):'—'},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},{k:'nbox',lab:'Sandık',num:true}]
+   : [
+    {k:'d',lab:'İlçe',get:r=>r.d,html:r=>esc(DLAB(DISTS[r.d]))},{k:'bel',lab:'Belediye'},{k:'mah',lab:'Mahalle/Köy'},{k:'nc',lab:'Aday',num:true},
+    {k:'top',lab:'En çok oy alan 4 aday',get:r=>r.s[0].n,html:r=>r.s.slice(0,4).map(x=>esc(titleCase(x.n))).join(', ')},
+    {k:'gap',lab:'4.–5. fark',num:true,get:r=>r.gap==null?9e9:r.gap,html:(v,r)=>''},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},{k:'nbox',lab:'Sandık',num:true}];
+  if(kind==='ih') cols[5].html=r=>r.gap==null?'<span class="muted">—</span>':r.gap===0?'<b style="color:#a12a2a">Eşit</b>':fmt(r.gap);
+  const t=table({el:document.getElementById(P_+'Table'),pager:document.getElementById(P_+'Pager'),pageSize:50,rows:flt,sort:{k:'d',dir:1},onRow:r=>unitDetail(r,kind),cols});
+  ds.onchange=()=>{fb();t.reset();}; bs.onchange=()=>t.reset(); q.oninput=()=>t.reset();
+  document.getElementById(P_+'Csv').onclick=()=>csv(kind==='mu'?'muhtarlik_sonuclari.csv':'ihtiyar_heyeti_sonuclari.csv',
+    [['İlçe',r=>DISTS[r.d]],['Belediye',r=>r.bel],['Yer',r=>r.mah],['Kayıtlı',r=>r.reg],['Oy kullanan',r=>r.u.h[2]],['Geçersiz',r=>r.u.h[4]],['Adaylar (oy)',r=>r.s.map(x=>x.n+' '+x.v).join(' | ')]],t.rows());
+}
+function renderYMuhtar(){ unitPage('mu'); }
+function renderYIhtiyar(){ unitPage('ih'); }
+
 // ---------- router ----------
-const R={'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,yontem:renderYontem}, done={};
+const R={'y-ozet':renderYOzet,'y-one':()=>{},'y-baskan':renderYBaskan,'y-meclis':renderYMeclis,'y-muhtar':renderYMuhtar,'y-ihtiyar':renderYIhtiyar,'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,yontem:renderYontem}, done={};
 function go(){
   const id=(location.hash||'#genel').slice(1); const p=R[id]?id:'genel';
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
-  if(!done[p]||p==='ilce'){R[p](); done[p]=1;}
+  const g=p.startsWith('y-')?'yerel':'mv';
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.p===p); a.style.display=((a.dataset.g||'mv')===g)?'':'none';});
+  document.querySelectorAll('#grp button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  document.getElementById('subline').textContent = g==='mv' ? '998 sandık · 407 milletvekili adayı · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi' : '18 belediye · 996 sandık · belediye başkanlığı, meclis, muhtarlık ve ihtiyar heyeti · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi';
+  if(!done[p]||p==='ilce'||p==='y-baskan'||p==='y-meclis'){R[p](); done[p]=1;}
   window.scrollTo(0,0);
 }
+document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>{ location.hash = b.dataset.g==='yerel' ? '#y-ozet' : '#genel'; });
 document.getElementById('p-one-cikanlar').addEventListener('click',e=>{const a=e.target.closest('a.cl'); if(a){e.preventDefault(); candDetail(C[+a.dataset.c]);}});
 document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); history.replaceState(null,'','#'+a.dataset.p); go();}));
 addEventListener('hashchange',go);
