@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KKTC 2026 Milletvekilliği Seçimi — Sandık Bazında Raporlar</title>
+<meta name="description" content="KKTC 6 Aralık 2026 Milletvekilliği Erken Genel Seçimi sonuçları: parti oranları, meclis dağılımı, ilçe, belediye ve mahalle kırılımları, 998 sandık ve 407 adayın tercih oyları.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KKTC 2026 Milletvekilliği Seçimi — Sandık Bazında Raporlar">
+<meta property="og:description" content="KKTC 6 Aralık 2026 Milletvekilliği Erken Genel Seçimi sonuçları: parti oranları, meclis dağılımı, ilçe, belediye ve mahalle kırılımları, 998 sandık ve 407 adayın tercih oyları.">
+<meta name="theme-color" content="#16325c">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<noscript><style>main,nav.tabs{display:none}</style></noscript>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">KKTC · 6 Aralık 2026</div>
+  <h1>Milletvekilliği Erken Genel Seçimi — Sandık Bazında Raporlar</h1>
+  <div class="sub">998 sandık · 407 aday · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi</div>
+  <nav class="tabs" id="tabs">
+    <a href="#genel" data-p="genel">Genel Bakış</a>
+    <a href="#one-cikanlar" data-p="one-cikanlar">Öne Çıkanlar</a>
+    <a href="#ilce" data-p="ilce">İlçeler</a>
+    <a href="#yer" data-p="yer">Belediye &amp; Mahalle/Köy</a>
+    <a href="#sandik" data-p="sandik">Sandıklar</a>
+    <a href="#aday" data-p="aday">Adaylar</a>
+    <a href="#tercih" data-p="tercih">Tercih Analizi</a>
+    <a href="#dikkat" data-p="dikkat">Dikkat Çekenler</a>
+    <a href="#yontem" data-p="yontem">Veri &amp; Yöntem</a>
+  </nav>
+</header>
+<noscript><p style="padding:24px">Bu sitenin çalışması için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
+<main>
+<!-- GENEL -->
+<section class="page" id="p-genel">
+  <div class="disc" id="disclaimer"><b>Bilgi:</b> Bu site resmi değildir. Veriler Yüksek Mahkeme Bilgi İşlem Merkezi'nin yayımladığı PDF çıktılarından derlenmiş ve resmi tablolarla karşılaştırılarak kontrol edilmiştir; yine de aktarım ya da hesaplama hataları olabilir. Kesin sonuçlar için Yüksek Seçim Kurulu'nun resmi açıklamaları esas alınmalıdır.</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="note" id="sysnote"></div>
+  <div class="grid g2">
+    <div class="card" id="c-party">
+      <h3>Parti oy oranları</h3>
+      <div class="hint">Kesikli çizgi: %5 ülke barajı. Oran = partinin mühürlü pusula payı (resmi tabloyla aynı).</div>
+      <div id="partyBars"></div>
+    </div>
+    <div class="card" id="c-seats">
+      <h3>Meclis dağılımı (50 sandalye)</h3>
+      <div class="hint">Resmi ilçe cetvellerinden; her kare bir milletvekili.</div>
+      <div class="seats" id="seatGrid"></div>
+      <div class="legend" id="seatLegend"></div>
+      <h3 style="margin-top:18px">Sandık birinciliği</h3>
+      <div class="hint" id="winHint">Her partinin birinci çıktığı sandık sayısı.</div>
+      <div id="boxWins"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Parti sonuç tablosu</h3>
+    <div class="tw"><table id="partyTable"></table></div>
+  </div>
+  <div class="card">
+    <h3>İlçelere göre gerçek parti desteği</h3>
+    <div class="hint">O ilçenin sandıklarında atılan mühürlü pusulalardan hesaplandı (resmi ilçe tabloları ülke toplamından türetildiği için bu farkı göstermez). Renk: ülke ortalamasından sapma (kahverengi = üstünde, gri-mavi = altında).</div>
+    <div class="tw"><table id="distHeat" class="heat"></table></div>
+  </div>
+</section>
+
+<!-- ÖNE ÇIKANLAR -->
+<section class="page" id="p-one-cikanlar">
+  <h2>Bu seçimde öne çıkanlar</h2>
+  <p class="lead">Seçimin en dikkat çekici sonuçları, her biri tek cümleyle. Tüm sayılar sandık verisi ve resmi YSK çıktılarından hesaplandı; bir isme tıklayınca adayın ayrıntısı açılır.</p>
+  <div class="fgrid">
+<div class="card fd"><h3>Seçimin özeti</h3><ol><li><b>CTP %40,20</b> ile birinci parti oldu ve <b>25 sandalye</b> kazandı; tek başına çoğunluk için gereken 26. sandalyeye bir koltuk uzak kaldı.</li><li>Diğer partilerin oyu aynı kalsaydı CTP'nin 26. sandalyeyi alması için ülke genelinde <b>2.920 mühürlü pusula</b> daha gerekiyordu; Lefkoşa'nın son sandalyesi UBP'ye gitti.</li><li><b>HP %5,06</b> ile barajı geçti ama tek milletvekili çıkaramadı; Lefkoşa'nın son sandalyesini alması için yalnızca <b>314 mühürlü pusula</b> daha yeterliydi.</li><li>UBP <b>%31,59</b> ve <b>18 sandalyede</b> kaldı; 2022'de %39,54 ve 24 sandalyeyle birinci olan parti bu kez 6 sandalye kaybetti, CTP ise 2022'deki %32,04 ve 18 sandalyeden 7 sandalye artırdı.<span class='src'> (2022 rakamları haber kaynaklarından)</span></li><li>Baraj altında kalan TAM Parti ve BY'nin toplam <b>3.879 mühürlü pusulası</b> (%2,54) meclise yansımadı.</li><li>CTP 998 sandığın <b>698</b>'inde, UBP <b>273</b>'ünde birinci çıktı; <b>11 sandıkta</b> ilk iki parti tam olarak eşit oy aldı.</li></ol></div>
+<div class="card fd"><h3>Kişi olarak kazananlar</h3><ol><li><a class="cl" data-c="313">Eda Yenen</a> (YDP Lefkoşa) pusulanın <b>14. sırasından</b> tercihlerle <b>1. sıraya</b> çıkarak seçildi; seçimin en büyük sıçraması.</li><li><a class="cl" data-c="100">Sıla Usar İncirli</a> (CTP Lefkoşa) <b>26.262 tercihle</b> ülkenin en çok tercih alan adayı oldu; CTP'nin her 100 mühürlü pusulasına karşılık 43 tercih aldı.</li><li>Listede seçilebilir sırada değilken tercihlerle meclise girenler: <a class="cl" data-c="157">Hasan Taçoy</a> (UBP Lefkoşa, 8→3), <a class="cl" data-c="171">Dursun Oğuz</a> (UBP Gazimağusa, 6→2), <a class="cl" data-c="158">Alişan Şan</a> (UBP Lefkoşa, 9→5), <a class="cl" data-c="183">Hasan Küçük</a> (UBP Girne, 6→3), <a class="cl" data-c="122">Mine Karaca</a> (CTP Gazimağusa, 7→6), <a class="cl" data-c="107">Filiz Besim</a> (CTP Lefkoşa, 8→7).</li><li>Partilerinin bir ilçedeki tek sandalyesini liste başını geçerek alanlar: <a class="cl" data-c="317">Talip Atalay</a> (YDP Gazimağusa; 1. sıradaki <a class="cl" data-c="316">Turan Büyükyılmaz</a> 7. sıraya düştü) ve <a class="cl" data-c="367">Tacan Reynar</a> (TDP Gazimağusa; 1. sıradaki <a class="cl" data-c="366">Mustafa Emiroğluları</a> ile arasında 186 tercih fark var).</li></ol></div>
+<div class="card fd"><h3>Kişi olarak kaybedenler</h3><ol><li>YDP Genel Başkanı <a class="cl" data-c="300">Erhan Arıklı</a> Lefkoşa listesinin <b>1. sırasındaydı</b> ama tercihlerde <b>12. sıraya</b> düştü ve seçilemedi; partisinin Lefkoşa'daki tek sandalyesini <a class="cl" data-c="313">Eda Yenen</a> aldı.</li><li>Listede seçilebilir sıradayken tercihlerle sandalyesini kaybedenler: <a class="cl" data-c="152">Hüseyin Ballı</a> (UBP Lefkoşa, 3→10), <a class="cl" data-c="154">Hasan Sapsızoğlu</a> (UBP Lefkoşa, 5→12), <a class="cl" data-c="121">Metin Kulaksız</a> (CTP Gazimağusa, 6→10), <a class="cl" data-c="168">Neriman Kaşif</a> (UBP Gazimağusa, 3→7), <a class="cl" data-c="180">İlgen Bağcıer</a> (UBP Girne, 3→6).</li><li><a class="cl" data-c="104">Güven Bengihan</a> (CTP Lefkoşa) <b>13.885 tercihle</b> seçilemeyenler arasında en çok tercih alan isim oldu (seçilen 24 milletvekilinden fazla); ancak partisi Lefkoşa'da 7 sandalye kazandı, o ise 8. sırada kaldı.</li><li>Başbakan ve UBP Genel Başkanı <a class="cl" data-c="178">Ünal Üstel</a> Girne'den seçildi; ancak <b>12.150 tercihle</b> UBP adayları arasında ülke genelinde yalnızca <b>12. sırada</b> kaldı; partide en çok tercihi <a class="cl" data-c="155">Olgun Amcaoğlu</a> (16.991) aldı.</li></ol></div>
+<div class="card fd"><h3>Kıl payı</h3><ol><li>YDP Gazimağusa: seçilen <a class="cl" data-c="317">Talip Atalay</a> ile seçilemeyen <a class="cl" data-c="324">Latif Akça</a> arasındaki fark yalnızca <b>24 tercih</b>; seçimin en dar farkı.</li><li>YDP Lefkoşa: seçilen <a class="cl" data-c="313">Eda Yenen</a> ile seçilemeyen <a class="cl" data-c="301">Bertan Zaroğlu</a> arasındaki fark yalnızca <b>33 tercih</b>.</li><li>DP Lefkoşa: seçilen <a class="cl" data-c="0">Hasan Tosunoğlu</a> ile seçilemeyen <a class="cl" data-c="6">Pınar Bıçaklı</a> arasındaki fark yalnızca <b>78 tercih</b>.</li><li>TDP Gazimağusa: seçilen <a class="cl" data-c="367">Tacan Reynar</a> ile seçilemeyen <a class="cl" data-c="366">Mustafa Emiroğluları</a> arasındaki fark yalnızca <b>186 tercih</b>.</li><li><a class="cl" data-c="0">Hasan Tosunoğlu</a> (DP Lefkoşa) <b>2.442 tercihle</b> en az tercih alarak seçilen milletvekili oldu.</li></ol></div>
+<div class="card fd"><h3>Tercih oylarının coğrafyası</h3><ol><li>Lefke'nin iki milletvekili tercihlerini neredeyse tamamen ilçe dışından aldı: Lefke sandıklarından gelen pay <a class="cl" data-c="148">Salahi Şahiner</a> (CTP) için yalnızca <b>%4,8</b>, <a class="cl" data-c="198">Aytaç Çaluda</a> (UBP) için <b>%3,2</b>; ikisinin de en çok tercihi Lefkoşa'dan geldi.</li><li>Seçilen 14 Gazimağusa ve Girne milletvekili, kendi ilçelerinden çok Lefkoşa sandıklarından tercih aldı; örneğin <a class="cl" data-c="116">Asım Akansoy</a> Lefkoşa'dan 6.029, Gazimağusa'dan 5.313 tercih aldı.</li><li>Lefkoşa adayları tüm tercih oylarından <b>%36,1</b> pay aldı; Lefkoşa'nın sandalye payı ise %32.</li><li>Tercihi en yoğun kullananlar YDP seçmenleri oldu: mühürlü pusula başına <b>12,6 tercih</b> (UBP 10,6, CTP 10,1).</li></ol></div>
+<div class="card fd"><h3>Yerler ve sandıklar</h3><ol><li>CTP 18 belediyenin <b>15</b>'inde önde; UBP yalnızca Erenköy - Karpaz (%43,6), Mesarya (%43,0), Tatlısu (%35,4) belediyelerinde birinci.</li><li>CTP'nin en güçlü olduğu yer <b>Akıncılar (Değirmenlik - Akıncılar)</b> (%72,8), UBP'nin <b>Harika Mah. (Gazimağusa)</b> (%52,9).</li><li>YDP'nin en güçlü olduğu yer olan Bahçeli (Çatalköy - Esentepe), CTP'nin de en zayıf olduğu yer: YDP <b>%67,9</b>, CTP %6,8.</li><li>HP'nin en güçlü olduğu yer Kaleburnu (Erenköy - Karpaz) (%26,9).</li><li>Katılım en yüksek Lefke (%78,2), en düşük Lefkoşa (%67,9) ilçesinde oldu.</li><li>Geçersiz oy oranı en yüksek ilçe İskele (%7,6); İskele 13 numaralı sandıkta (Kaleburnu) her 4 oydan biri geçersiz sayıldı (%25,4).</li><li><b>2 sandıkta</b> oy kullanan sayısı kayıtlı seçmeni aştı; en çarpıcısı Lefke 1: 86 kayıtlı, 144 oy.</li><li>7 bağımsız aday toplam <b>364 oy</b> aldı; en çok oyu Çetin Sadeli (129) aldı.</li></ol></div>
+  </div>
+</section>
+
+<!-- İLÇE -->
+<section class="page" id="p-ilce">
+  <h2>İlçe raporları</h2>
+  <p class="lead">Her ilçenin katılım, geçersiz oy ve parti desteği sandık verisinden hesaplandı; seçilen milletvekilleri resmi ilçe cetvellerinden alındı.</p>
+  <div class="ctrl" id="distChips"></div>
+  <div class="kpis" id="distKpis"></div>
+  <div class="grid g2">
+    <div class="card"><h3 id="distBarsTitle">Parti desteği</h3><div class="hint">Gri işaret: ülke geneli oran.</div><div id="distBars"></div></div>
+    <div class="card"><h3>Seçilen milletvekilleri</h3><div class="tw"><table id="distMPs"></table></div></div>
+  </div>
+  <div class="card"><h3>Belediyelere göre (bu ilçe)</h3><div class="tw"><table id="distBel"></table></div></div>
+</section>
+
+<!-- YER -->
+<section class="page" id="p-yer">
+  <h2>Belediye ve mahalle/köy raporu</h2>
+  <p class="lead">Sandıklar, yerel seçim çıktılarındaki "seçim çevresi" bilgisiyle belediye ve mahalle/köye bağlandı. Sütun başlığına tıklayarak sıralayabilir, bir satıra tıklayarak o yerin sandıklarını açabilirsin.</p>
+  <div class="ctrl">
+    <div class="seg" id="lvlSeg"><button data-v="bel" class="on">Belediye</button><button data-v="mah">Mahalle / Köy</button></div>
+    <label>İlçe</label><select id="yerDist"></select>
+    <label>Belediye</label><select id="yerBel"></select>
+    <input type="search" id="yerQ" placeholder="Yer ara…">
+    <button class="dl" id="yerCsv">CSV indir / kopyala</button>
+  </div>
+  <div class="card" style="padding:0;border:0;background:none"><div class="tw"><table id="yerTable"></table></div><div class="pager" id="yerPager"></div></div>
+  <div class="card">
+    <h3>Partilerin kaleleri</h3>
+    <div class="hint">En az 150 mühürlü pusulası olan mahalle/köyler arasında seçilen partinin en güçlü ve en zayıf olduğu yerler.</div>
+    <div class="ctrl" id="kaleParty"></div>
+    <div class="grid g2"><div><h3 class="small">En güçlü 15</h3><div id="kaleTop"></div></div><div><h3 class="small">En zayıf 15</h3><div id="kaleBot"></div></div></div>
+  </div>
+</section>
+
+<!-- SANDIK -->
+<section class="page" id="p-sandik">
+  <h2>Sandık gezgini</h2>
+  <p class="lead">998 sandığın tamamı. Bir sandığa tıklayınca parti sonuçları ve en çok tercih alan adaylar açılır.</p>
+  <div class="ctrl">
+    <label>İlçe</label><select id="sbDist"></select>
+    <label>Belediye</label><select id="sbBel"></select>
+    <label>Birinci parti</label><select id="sbLead"></select>
+    <input type="search" id="sbQ" placeholder="Mahalle/köy veya sandık no…">
+    <button class="dl" id="sbCsv">CSV indir / kopyala</button>
+  </div>
+  <div class="tw"><table id="sbTable"></table></div>
+  <div class="pager" id="sbPager"></div>
+</section>
+
+<!-- ADAY -->
+<section class="page" id="p-aday">
+  <h2>Adaylar</h2>
+  <p class="lead">Aynı partinin bütün adayları eşit mühür oyu aldığı için parti içi sıralamayı tercih oyu belirler. "Sıra değişimi", pusula sırasına göre kaç basamak yükseldiğini (+) ya da düştüğünü (−) gösterir. Bir adaya tıklayınca tercih oylarının nereden geldiği açılır. "Sıra" sütunu tablonun o anki sıralamasına göre (varsayılan: tercih oyu) adayın yerini gösterir; eşitlikte tercih oyu belirler. Arama yaptığında sıra değişmez; parti/ilçe filtresi seçersen o grup içindeki sırayı verir.</p>
+  <div class="note small"><b>Genel %</b>: ülke genelindeki geçerli pusulaların yüzde kaçında adaya tercih verildi. <b>İlçesinde %</b>: adayın aday olduğu ilçedeki geçerli pusulaların yüzde kaçında adaya tercih verildi. <b>İlçesinden gelen pay</b>: adayın aldığı tüm tercihlerin yüzde kaçı kendi ilçesindeki sandıklardan geldi. Bağımsız adaylarda tercih yerine aldıkları oy kullanılır.</div>
+  <div class="ctrl">
+    <label>Parti</label><select id="adParty"></select>
+    <label>Aday olduğu ilçe</label><select id="adDist"></select>
+    <label><input type="checkbox" id="adEl"> Yalnız seçilenler</label>
+    <input type="search" id="adQ" placeholder="Aday ara…">
+    <button class="dl" id="adCsv">CSV indir / kopyala</button>
+  </div>
+  <div class="tw"><table id="adTable"></table></div>
+  <div class="pager" id="adPager"></div>
+</section>
+
+<!-- TERCİH -->
+<section class="page" id="p-tercih">
+  <h2>Tercih (karma) oyu analizi</h2>
+  <p class="lead">Seçmenin mühür dışında tek tek adaylara verdiği tercih oyları. Çarşaf liste sistemiyle seçmen her ilçenin adayına tercih verebildiği için oyların ilçeler arası akışı da görülebiliyor.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Partilere göre tercih kullanımı</h3><div class="hint">Mühürlü pusula başına düşen ortalama tercih oyu.</div><div class="tw"><table id="tpTable"></table></div></div>
+    <div class="card"><h3>En çok tercih alan 20 aday</h3><div id="topTercih"></div></div>
+  </div>
+  <div class="card">
+    <h3>İlçeler arası tercih akışı</h3>
+    <div class="hint">Satır: tercihin verildiği sandığın ilçesi. Sütun: tercih alan adayın ilçesi. Değer: satırdaki tercihlerin yüzdesi. Köşegen = kendi ilçesinin adayına verilen pay. Karşılaştırma için aday listelerindeki ilçe payları (sandalye/50): Lefkoşa %32, Gazimağusa %24, Girne %24, İskele %10, Güzelyurt %6, Lefke %4.</div>
+    <div class="tw"><table id="flowTable" class="heat"></table></div>
+  </div>
+  <div class="card">
+    <h3>Tercihle en çok yükselen ve düşen adaylar</h3>
+    <div class="hint">Pusula sırası ile tercih sonrası parti içi sıra arasındaki fark (aynı parti, aynı ilçe listesi içinde).</div>
+    <div class="grid g2"><div class="tw"><table id="moversUp"></table></div><div class="tw"><table id="moversDown"></table></div></div>
+  </div>
+</section>
+
+<!-- DİKKAT -->
+<section class="page" id="p-dikkat">
+  <h2>Dikkat çeken sandıklar ve veri notları</h2>
+  <p class="lead">Olağandışı değerler bir hata ya da usulsüzlük anlamına gelmez; seyyar/özel sandıklar, yazım ya da veri giriş farkları gibi nedenleri olabilir. Bunlar yalnızca incelemeye değer noktalar olarak listelenmiştir.</p>
+  <div id="dikkatBody"></div>
+</section>
+
+<!-- YÖNTEM -->
+<section class="page" id="p-yontem">
+  <h2>Veri ve yöntem</h2>
+  <div class="card" id="yontemBody"></div>
+</section>
+  <div id="loading" class="muted small">Veriler yükleniyor…</div>
+</main>
+<footer class="foot">
+  <div>Kaynak: Yüksek Mahkeme Bilgi İşlem Merkezi, 6 Aralık 2026 Milletvekilliği Erken Genel Seçimi sandık bazında sonuç çıktıları (7 Aralık 2026).</div>
+  <div>Bu site resmi bir yayın değildir; olası hatalar için resmi YSK sonuçlarına başvurunuz.</div>
+</footer>
+
+<div id="tip"></div>
+<div id="drawer"><div class="panel"><button class="close" id="drClose" aria-label="Kapat">✕</button><div id="drBody"></div></div></div>
+
+<script id="data" type="application/json" data-src="data/data.json"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
