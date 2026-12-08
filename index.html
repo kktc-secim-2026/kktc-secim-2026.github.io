@@ -34,7 +34,8 @@
   <div class="eyebrow">KKTC · 6 Aralık 2026</div>
   <h1>KKTC 6 Aralık 2026 Seçim Sonuçları — Sandık Bazında Raporlar</h1>
   <div class="sub" id="subline">998 sandık · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi</div>
-  <div class="grp" id="grp" role="tablist"><button data-g="mv" class="on">Milletvekilliği</button><button data-g="yerel">Yerel Seçimler</button></div>
+  <div class="asof" id="asof"><b>Veri tarihi: 7 Aralık 2026.</b> Sayılar Yüksek Mahkeme Bilgi İşlem Merkezi'nin bu tarihli çıktılarındandır; Yüksek Seçim Kurulu kesin sonuçları ilan ettiğinde değişiklik olabilir.</div>
+  <div class="grp" id="grp" role="tablist"><button data-g="mv" class="on">Milletvekilliği</button><button data-g="yerel">Yerel Seçimler</button><button data-g="bul" class="find">🔍 Yerini bul</button></div>
   <nav class="tabs" id="tabs">
     <a href="#genel" data-p="genel">Genel Bakış</a>
     <a href="#one-cikanlar" data-p="one-cikanlar">Öne Çıkanlar</a>
@@ -248,6 +249,14 @@
   <p class="lead">Resmi belgelerde ihtiyar heyeti için kazananlar listesi yer almıyor. Her geçerli pusulada 4 aday işaretlenmiştir (oy toplamı = 4 × geçerli pusula). Tabloda en çok oy alan 4 aday ve 4. ile 5. sıradaki adaylar arasındaki fark gösterilir.</p>
   <div class="ctrl"><label>İlçe</label><select id="yihDist"></select><label>Belediye</label><select id="yihBel"></select><input type="search" id="yihQ" placeholder="Yer veya aday ara…"><button class="dl" id="yihCsv">CSV indir / kopyala</button></div>
   <div class="tw"><table id="yihTable"></table></div><div class="pager" id="yihPager"></div>
+</section>
+<!-- YERİNİ BUL -->
+<section class="page" id="p-bul">
+  <h2>Yerini bul</h2>
+  <p class="lead">Mahalle ya da köy adını yazın: o yerin milletvekilliği, belediye başkanlığı, belediye meclisi, muhtarlık ve ihtiyar heyeti sonuçları tek kartta görünür. Sandık numarasıyla da arayabilirsiniz. Her kartın kendi linki vardır.</p>
+  <div class="bulbox"><input type="search" id="bulQ" placeholder="Örn. Akıncılar, Kafesli, Yeşilköy ya da sandık no" autocomplete="off" aria-label="Mahalle, köy veya sandık numarası"><div id="bulRes" class="bulres"></div></div>
+  <div id="bulCard"></div>
+  <div class="card bulall" id="bulAllWrap"><h3>Tüm mahalle ve köyler</h3><div class="hint">Belediyeye göre listelenmiştir.</div><div id="bulAll"></div></div>
 </section>
   <div id="loading" class="muted small">Veriler yükleniyor…</div>
 </main>

@@ -562,19 +562,122 @@ function unitPage(kind){
 function renderYMuhtar(){ unitPage('mu'); }
 function renderYIhtiyar(){ unitPage('ih'); }
 
+
+// ================= YERİNİ BUL =================
+const fold = s => String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'}[c])).normalize('NFD').replace(/[̀-ͯ]/g,'');
+const slug = s => fold(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const mvByKey = new Map(B.map(b=>[b.di+'|'+b.no,b]));
+const PL = (()=>{
+  const g=new Map();
+  YX.forEach(x=>{ if(!x.mah) return; const k=x.bel+'|'+x.mah; if(!g.has(k)) g.set(k,{bel:x.bel,mah:x.mah,d:x.d,yx:[]}); g.get(k).yx.push(x); });
+  const mu=new Map(Y.mu.map(u=>[u.bel+'|'+u.mah,u])), ih=new Map(Y.ih.map(u=>[u.bel+'|'+u.mah,u]));
+  return [...g.values()].map(p=>{ const k=p.bel+'|'+p.mah; p.yx.sort((a,c)=>a.no-c.no);
+    return Object.assign(p,{name:titleCase(p.mah),belN:YB[p.bel].name,mv:p.yx.map(x=>mvByKey.get(x.d+'|'+x.no)).filter(Boolean),mu:mu.get(k)||null,ih:ih.get(k)||null,
+      slug:slug(YB[p.bel].n)+'/'+slug(p.mah),f:fold(p.mah+' '+YB[p.bel].n+' '+DISTS[p.d])}); })
+    .sort((a,c)=>a.name.localeCompare(c.name,'tr'));
+})();
+const PLs=new Map(PL.map(p=>[p.slug,p]));
+const plOfBox=new Map(); PL.forEach(p=>p.mv.forEach(b=>plOfBox.set(b,p)));
+const linkOf = p => { let framed=true; try{framed=window.top!==window;}catch(e){} const base=(framed||!/^https?:$/.test(location.protocol))?'https://kktc-secim-2026.github.io/':location.href.split('#')[0]; return base+'#bul/'+p.slug; };
+function bulSearch(){
+  const q=fold(document.getElementById('bulQ').value.trim()), out=document.getElementById('bulRes');
+  if(!q){ out.innerHTML=''; return; }
+  let items=[];
+  if(/^\d+$/.test(q)){
+    B.filter(b=>String(b.no)===q).sort((a,c)=>a.di-c.di).forEach(b=>{const p=plOfBox.get(b); items.push({t:`Sandık ${b.no} · ${DLAB(DISTS[b.di])} İlçesi`,m:p?p.name+', '+p.belN:'konum belirtilmemiş',go:p?()=>{location.hash='#bul/'+p.slug;}:()=>boxDetail(b)});});
+  } else {
+    const toks=q.split(/\s+/).filter(Boolean);
+    const sc=p=>{const n=fold(p.mah); return n.startsWith(q)?0:toks.every(t=>n.includes(t))?1:2;};
+    PL.filter(p=>toks.every(t=>p.f.includes(t))).map(p=>[sc(p),p]).sort((a,c)=>a[0]-c[0]||a[1].name.localeCompare(c[1].name,'tr')).map(x=>x[1]).slice(0,12)
+      .forEach(p=>items.push({t:p.name,m:p.belN+' · '+DLAB(DISTS[p.d]),go:()=>{location.hash='#bul/'+p.slug;}}));
+  }
+  out.innerHTML = items.length? items.map((x,i)=>`<button data-i="${i}"><span>${esc(x.t)}</span><span class="m">${esc(x.m)}</span></button>`).join('') : '<div class="muted small">Sonuç bulunamadı. Yazımı kontrol edin ya da aşağıdaki listeden seçin.</div>';
+  out.querySelectorAll('button').forEach(b=>b.onclick=()=>{items[+b.dataset.i].go();});
+}
+function sumArr(rows,n){ const a=new Array(n).fill(0); rows.forEach(r=>r.forEach((v,j)=>a[j]+=v)); return a; }
+function renderPlace(p){
+  const el=document.getElementById('bulCard');
+  const a=agg(p.mv), b=YB[p.bel], bb=b.bbx, m=b.bmu;
+  const reg=p.yx.reduce((s,x)=>s+x.reg,0);
+  // milletvekilliği tercih
+  const mvT=new Array(NC).fill(0); p.mv.forEach(x=>{const row=T[x.k]; for(let i=0;i<NC;i++) if(row[i]) mvT[i]+=row[i];});
+  const mvTop=C.map(c=>({c,v:mvT[c.i]})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+  // başkanlık
+  const bbx=p.yx.filter(x=>x.bb); const bbV=bb&&bbx.length? sumArr(bbx.map(x=>x.bb[3]),bb.c.length) : null; const bbTot=bbV?bbV.reduce((s,v)=>s+v,0):0;
+  // meclis
+  const mMu=sumArr(p.yx.map(x=>x.bmu[3]),m.parties.length), mSm=mMu.reduce((s,v)=>s+v,0);
+  const mT=sumArr(p.yx.map(x=>x.bmu[4]),m.C.length);
+  const mTop=m.C.map((c,k)=>({c,v:mT[k]})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,5);
+  const mvd=p.yx.reduce((s,x)=>s+x.bmu[0],0);
+  const nos=p.yx.map(x=>x.no);
+  const boxTxt = nos.length===1? `Sandık ${nos[0]}` : `Sandıklar ${nos.join(', ')}`;
+  const muR=p.mu?unitStats(p.mu,0):null, ihR=p.ih?unitStats(p.ih,4):null;
+  const sec=(t,sub,body)=>`<div class="card bulsec"><h3>${t}${sub?` <span class="sm">${sub}</span>`:''}</h3>${body}</div>`;
+  el.innerHTML=`<div class="card">
+    <div class="bulhead"><div><div class="eyebrow muted small">${esc(DLAB(DISTS[p.d]))} İlçesi · ${esc(p.belN)} Belediyesi</div><h2>${esc(p.name)}</h2><div class="muted small">${esc(DLAB(DISTS[p.d]))} ilçesi ${esc(boxTxt)}</div></div>
+      <div class="ctrl" style="margin:0"><button id="bulCopy">Linki kopyala</button></div></div>
+    <div class="kpis" style="margin-bottom:0">
+      <div class="kpi"><div class="l">Sandık</div><div class="v">${fmt(p.yx.length)}</div></div>
+      <div class="kpi"><div class="l">Kayıtlı seçmen</div><div class="v">${fmt(reg)}</div></div>
+      <div class="kpi"><div class="l">Oy kullanan</div><div class="v">${fmt(a.voted)}</div><div class="s">milletvekilliği · katılım ${pct(a.turn)}</div></div>
+      <div class="kpi"><div class="l">Geçersiz</div><div class="v">${fmt(a.inv)}</div><div class="s">milletvekilliği · ${pct(a.invr)}</div></div>
+    </div></div>
+    <div class="grid g2">
+    ${sec('Milletvekilliği','parti oranları',`<div class="hint">Oran = partinin mühür sayısı ÷ mühür toplamı. Gri işaret: ülke geneli oran.</div><div id="bulMv"></div>
+      <h3 style="margin-top:16px">En çok tercih alan adaylar <span class="sm">bu yerde</span></h3><div class="tw"><table><thead><tr><th>Aday</th><th>Parti</th><th class="n">Tercih</th></tr></thead><tbody>${mvTop.map(x=>`<tr><td><a class="cl" data-c="${x.c.i}">${esc(titleCase(x.c.n))}</a> ${x.c.el?'<span class="tag-el">Seçildi</span>':''}</td><td>${pill(x.c.p)}</td><td class="n">${fmt(x.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Tercih oyu yok</td></tr>'}</tbody></table></div>`)}
+    ${sec('Belediye başkanlığı',esc(p.belN),bbV?`<div class="hint">Bu yerdeki oylar. Belediye genelinde kazanan: <b>${esc(titleCase(bb.win.n))}</b> (${esc(plabY(bb.win.p))}, ${pct(bb.share)}).</div><div id="bulBB"></div>`:`<div class="note warn" style="margin:0">${esc(p.belN)} Belediyesi'nin başkanlık sonucu elimizdeki dosyalarda (ilçe özeti, kazananlar listesi ve sandık dosyası) yer almıyor.</div>`)}
+    ${sec('Belediye meclisi',esc(p.belN)+' · '+m.S+' üye',`<div class="hint">Bu yerdeki mühür oranları. Belediye genelinde üye dağılımı:</div>${seatStack(m)}<div class="legend">${m.parties.map((q,j)=>m.seats[j]?`<span><span class="sw" style="background:${COL[q]}"></span>${esc(plab(q))} <b>${m.seats[j]}</b></span>`:'').join('')}</div><div id="bulBmu" style="margin-top:12px"></div>
+      <h3 style="margin-top:16px">En çok tercih alan meclis adayları <span class="sm">bu yerde</span></h3><div class="tw"><table><thead><tr><th>Aday</th><th>Parti</th><th class="n">Tercih</th></tr></thead><tbody>${mTop.map(x=>`<tr><td>${esc(titleCase(x.c.n))} ${x.c.el?'<span class="tag-el">Seçildi</span>':''}</td><td>${pill(x.c.p)}</td><td class="n">${fmt(x.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Tercih oyu yok</td></tr>'}</tbody></table></div>`)}
+    ${sec('Muhtarlık','',muR?`<div class="hint">${fmt(muR.u.h[2])} oy kullanan · oran = adayın oyu ÷ geçerli oy.${muR.tie?' <b style="color:#a12a2a">İlk iki aday eşit oy aldı.</b>':''}</div><div id="bulMu"></div>`:`<div class="muted">Bu mahalle/köy için muhtarlık sonucu elimizdeki dosyalarda yer almıyor.</div>`)}
+    ${sec('İhtiyar heyeti','',ihR?`<div class="hint">Her pusulada 4 aday işaretlenir; oran = adayın oyu ÷ geçerli pusula. Resmi belgelerde kazananlar listesi yok; en çok oy alan 4 aday işaretli.${ihR.tie?' <b style="color:#a12a2a">4. ve 5. sıradaki adaylar eşit oy aldı.</b>':''}</div><div id="bulIh"></div>`:`<div class="muted">Bu mahalle/köy için ihtiyar heyeti sonucu elimizdeki dosyalarda yer almıyor.</div>`)}
+    </div>
+    <div class="card"><h3>Sandıklar</h3><div class="hint">Bir satıra tıklayınca sandığın milletvekilliği ayrıntısı açılır.</div><div class="tw"><table id="bulBoxes"></table></div></div>
+    <div class="ctrl"><button data-go="y-baskan">${esc(p.belN)} başkanlık sonuçları →</button><button data-go="y-meclis">${esc(p.belN)} meclis sonuçları →</button></div>`;
+  hbars(document.getElementById('bulMv'),P.map((q,j)=>({lab:pill(q),val:a.sh[j],mark:natSh[j],color:COL[q],txt:`${pct(a.sh[j])} <span class="muted">(${fmt(a.mu[j])})</span>`,tip:`<b>${esc(PNAME[q])}</b><br>${fmt(a.mu[j])} mühür · ${pct(a.sh[j],2)}<br>Ülke geneli: ${pct(natSh[j],2)}`})).sort((x,y)=>y.val-x.val),{max:Math.max(60,...a.sh)});
+  if(bbV) hbars(document.getElementById('bulBB'),bb.c.map((x,j)=>({x,v:bbV[j]})).sort((u,w)=>w.v-u.v).map(({x,v})=>({lab:pillY(x.p)+' '+esc(titleCase(x.n)),labPlain:x.n,val:share(v,bbTot),color:COL[isInd(x.p)?'BAĞ':x.p],txt:`${pct(share(v,bbTot))} <span class="muted">(${fmt(v)})</span>`,tip:`<b>${esc(titleCase(x.n))}</b> (${esc(plabY(x.p))})<br>Bu yerde ${fmt(v)} oy · ${pct(share(v,bbTot),2)}<br>Belediye genelinde ${fmt(x.v)} oy · ${pct(share(x.v,bb.tot),2)}`})),{max:100});
+  hbars(document.getElementById('bulBmu'),m.parties.map((q,j)=>({lab:pill(q),val:share(mMu[j],mSm),color:COL[q],txt:`${pct(share(mMu[j],mSm))} <span class="muted">(${fmt(mMu[j])})</span>`,tip:`<b>${esc(plab(q))}</b><br>Bu yerde ${fmt(mMu[j])} mühür · ${pct(share(mMu[j],mSm),2)}<br>Belediye genelinde ${pct(m.sh[j],2)} · ${m.seats[j]} üye`})).sort((x,y)=>y.val-x.val),{max:100});
+  const ub=(id,r,top,base)=>hbars(document.getElementById(id),r.s.map((x,k)=>({lab:esc(titleCase(x.n))+(k<top&&!(top===1&&r.tie)?` <span class="tag-el">${top===4?'En çok oy alan 4':'Kazanan'}</span>`:''),labPlain:x.n,val:share(x.v,base),color:k<top?'var(--accent2)':'#aab3c2',txt:`${fmt(x.v)} <span class="muted">(${pct(share(x.v,base))})</span>`,tip:`<b>${esc(titleCase(x.n))}</b>: ${fmt(x.v)} oy`})),{max:100});
+  if(muR) ub('bulMu',muR,1,muR.tot);
+  if(ihR) ub('bulIh',ihR,4,ihR.u.h[3]);
+  const brows=p.yx.map(x=>{const mb=mvByKey.get(x.d+'|'+x.no); let bw=null; if(bb&&x.bb){const s=x.bb[3].map((v,j)=>[v,j]).sort((u,w)=>w[0]-u[0]); bw= s.length>1&&s[0][0]===s[1][0]?'eq':bb.c[s[0][1]];} return {no:x.no,reg:x.reg,mb,voted:mb?mb.voted:x.mv[0],turn:mb?mb.turn:share(x.mv[0],x.reg),lead:mb?mb.lead:'',bw};});
+  table({el:document.getElementById('bulBoxes'),rows:()=>brows,sort:{k:'no',dir:1},onRow:r=>r.mb&&boxDetail(r.mb),cols:[
+    {k:'no',lab:'No',num:true,asc:true},{k:'reg',lab:'Kayıtlı',num:true,fmt:fmt},{k:'voted',lab:'Oy kullanan',num:true,fmt:fmt},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},
+    {k:'lead',lab:'Milletvekilliğinde birinci',html:r=>r.mb?leadH(r.mb):'—'},
+    {k:'bw',lab:'Başkanlıkta birinci',get:r=>r.bw&&r.bw!=='eq'?r.bw.n:'',html:r=>!r.bw?'<span class="muted">—</span>':r.bw==='eq'?'<span class="muted">eşit</span>':pillY(r.bw.p)+' '+esc(titleCase(r.bw.n))}]});
+  el.querySelectorAll('a.cl[data-c]').forEach(x=>x.onclick=e=>{e.preventDefault(); candDetail(C[+x.dataset.c]);});
+  el.querySelectorAll('button[data-go]').forEach(btn=>btn.onclick=()=>{ yBel=p.bel; location.hash='#'+btn.dataset.go; });
+  const cb=document.getElementById('bulCopy');
+  cb.onclick=()=>{ const u=linkOf(p); const done=t=>{cb.textContent=t; setTimeout(()=>cb.textContent='Linki kopyala',2200);};
+    if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>done('Link kopyalandı')).catch(()=>prompt('Link:',u)); else prompt('Link:',u); };
+}
+function renderBul(arg){
+  const q=document.getElementById('bulQ'), all=document.getElementById('bulAll');
+  if(!all.innerHTML){
+    q.oninput=bulSearch;
+    q.onkeydown=e=>{ if(e.key==='Enter'){ const f=document.querySelector('#bulRes button'); if(f) f.click(); } };
+    all.innerHTML=DISTS.map((dn,di)=>YB.filter(b=>b.d===di).map(b=>{const ps=PL.filter(p=>p.bel===b.i); return ps.length?`<details><summary>${esc(b.name)} <span class="muted small">· ${esc(DLAB(dn))} · ${ps.length} yer</span></summary><div class="pl">${ps.map(p=>`<a href="#bul/${p.slug}">${esc(p.name)}</a>`).join('')}</div></details>`:'';}).join('')).join('');
+  }
+  const p=arg?PLs.get(decodeURIComponent(arg)):null, card=document.getElementById('bulCard');
+  if(p){ renderPlace(p); document.getElementById('bulRes').innerHTML=''; q.value=''; document.title=p.name+' ('+p.belN+') seçim sonuçları – KKTC 2026'; }
+  else { card.innerHTML = arg? '<div class="note warn">Bu link geçerli bir mahalle/köy göstermiyor. Aşağıdan arayın.</div>' : ''; document.title=DOC_TITLE; }
+}
+const DOC_TITLE=document.title;
+
 // ---------- router ----------
-const R={'y-ozet':renderYOzet,'y-one':()=>{},'y-baskan':renderYBaskan,'y-meclis':renderYMeclis,'y-muhtar':renderYMuhtar,'y-ihtiyar':renderYIhtiyar,'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,yontem:renderYontem}, done={};
+const R={bul:()=>{},'y-ozet':renderYOzet,'y-one':()=>{},'y-baskan':renderYBaskan,'y-meclis':renderYMeclis,'y-muhtar':renderYMuhtar,'y-ihtiyar':renderYIhtiyar,'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,yontem:renderYontem}, done={};
 function go(){
-  const id=(location.hash||'#genel').slice(1); const p=R[id]?id:'genel';
+  const id0=(location.hash||'#genel').slice(1); const isBul=id0==='bul'||id0.startsWith('bul/'); const id=isBul?'bul':id0; const p=R[id]?id:'genel';
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
-  const g=p.startsWith('y-')?'yerel':'mv';
+  const g=p==='bul'?'bul':p.startsWith('y-')?'yerel':'mv';
   document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.p===p); a.style.display=((a.dataset.g||'mv')===g)?'':'none';});
   document.querySelectorAll('#grp button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
-  document.getElementById('subline').textContent = g==='mv' ? '998 sandık · 407 milletvekili adayı · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi' : '18 belediye · 996 sandık · belediye başkanlığı, meclis, muhtarlık ve ihtiyar heyeti · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi';
-  if(!done[p]||p==='ilce'||p==='y-baskan'||p==='y-meclis'){R[p](); done[p]=1;}
+  if(g!=='bul'&&document.title!==DOC_TITLE) document.title=DOC_TITLE;
+  document.getElementById('subline').textContent = g==='bul' ? `${PL.length} mahalle/köy · milletvekilliği ve yerel seçim sonuçları tek kartta` : g==='mv' ? '998 sandık · 407 milletvekili adayı · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi' : '18 belediye · 996 sandık · belediye başkanlığı, meclis, muhtarlık ve ihtiyar heyeti · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi';
+  if(p==='bul'){ renderBul(id0.slice(4)); done[p]=1; }
+  else if(!done[p]||p==='ilce'||p==='y-baskan'||p==='y-meclis'){R[p](); done[p]=1;}
   window.scrollTo(0,0);
 }
-document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>{ location.hash = b.dataset.g==='yerel' ? '#y-ozet' : '#genel'; });
+document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>{ location.hash = b.dataset.g==='bul' ? '#bul' : b.dataset.g==='yerel' ? '#y-ozet' : '#genel'; });
 document.getElementById('p-one-cikanlar').addEventListener('click',e=>{const a=e.target.closest('a.cl'); if(a){e.preventDefault(); candDetail(C[+a.dataset.c]);}});
 document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); history.replaceState(null,'','#'+a.dataset.p); go();}));
 addEventListener('hashchange',go);

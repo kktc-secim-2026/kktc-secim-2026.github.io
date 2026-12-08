@@ -104,4 +104,23 @@ a.cl:hover{text-decoration-color:var(--accent2)}
 .grp button{border:0;background:transparent;color:#cfd8e6;padding:6px 14px;border-radius:8px;font-weight:600}
 .grp button.on{background:#fff;color:var(--accent)}
 .stack.mini{height:14px;border-radius:4px}
+header.top .asof{font-size:12px;color:#dbe4f2;background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;margin:-6px 0 12px;display:inline-block;max-width:100%}
+.grp button{white-space:nowrap}
+.grp button.find{color:#fff}
+@media (max-width:640px){.grp{display:flex;width:100%}.grp button{flex:1 1 auto;padding:7px 8px;font-size:13px}}
+.grp button.find.on{color:var(--accent)}
+.bulbox{position:relative;max-width:560px;margin-bottom:16px}
+.bulbox input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bulres{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.bulres button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;font-weight:500;display:flex;justify-content:space-between;gap:10px}
+.bulres button:hover{border-color:var(--accent2)}
+.bulres button .m{color:var(--ink3);font-size:12px;white-space:nowrap}
+.bulall details{border-bottom:1px solid var(--line);padding:8px 0}
+.bulall summary{cursor:pointer;font-weight:600}
+.bulall .pl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.bulall .pl a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;background:var(--surface)}
+.bulhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.bulhead h2{margin:2px 0 2px}
+.bulsec h3 .sm{font-weight:400;color:var(--ink3);font-size:12px}
+
 @media print{nav.tabs,.ctrl,.pager{display:none}section.page{display:block;page-break-after:always}}
