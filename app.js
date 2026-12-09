@@ -110,7 +110,7 @@ function table(cfg){
     const view=rows.slice(st.page*ps,st.page*ps+ps);
     const rth = st.rank? `<th class="n" title="Tablonun şu anki sıralamasına göre sıra; arama bu sırayı değiştirmez">Sıra</th>` : '';
     const th=rth+cfg.cols.map(c=>`<th class="s ${c.num?'n':''} ${st.k===c.k?(st.dir>0?'asc':'desc'):''}" data-k="${c.k}">${c.lab}</th>`).join('');
-    const tb=view.map((r,ri)=>`<tr class="${cfg.onRow?'click':''}" data-i="${st.page*ps+ri}">${st.rank?`<td class="n muted">${st.rank.has(r)?fmt(st.rank.get(r)):'—'}</td>`:''}${cfg.cols.map(c=>{const v=(c.get||(x=>x[c.k]))(r); const h=c.html?c.html(r,v):(c.fmt?c.fmt(v,r):esc(v)); const s=c.style?c.style(r,v):''; return `<td class="${c.num?'n':''}" style="${s}">${h}</td>`;}).join('')}</tr>`).join('');
+    const tb=view.map((r,ri)=>`<tr class="${cfg.onRow?'click':''}" data-i="${st.page*ps+ri}">${st.rank?`<td class="n muted">${st.rank.has(r)?fmt(st.rank.get(r)):'—'}</td>`:''}${cfg.cols.map(c=>{const v=(c.get||(x=>x[c.k]))(r); const h=c.html?c.html(r,v):(c.fmt?c.fmt(v,r):esc(v)); const s=c.style?c.style(r,v):''; return `<td class="${c.num?'n':''}${c.wrap?' wr':''}" style="${s}">${h}</td>`;}).join('')}</tr>`).join('');
     cfg.el.innerHTML=`<thead><tr>${th}</tr></thead><tbody>${tb||`<tr><td colspan="${cfg.cols.length+(st.rank?1:0)}" class="muted">Kayıt yok</td></tr>`}</tbody>`;
     cfg.el.querySelectorAll('th.s').forEach(h=>h.onclick=()=>{const k=h.dataset.k; if(st.k===k)st.dir*=-1; else {st.k=k; const c=cfg.cols.find(c=>c.k===k); st.dir=c.asc?1:(c.num?-1:1);} st.page=0; render();});
     if(cfg.onRow) cfg.el.querySelectorAll('tbody tr.click').forEach(tr=>tr.onclick=()=>cfg.onRow(rows[+tr.dataset.i]));
@@ -301,7 +301,7 @@ function renderSandik(){
   document.getElementById('sbLead').innerHTML=opt(P.filter(p=>B.some(b=>b.lead===p)).map(p=>[p,plab(p)]),'Tümü');
   ds.onchange=()=>{fb();sbT.reset();}; bs.onchange=()=>sbT.reset(); document.getElementById('sbLead').onchange=()=>sbT.reset(); document.getElementById('sbQ').oninput=()=>sbT.reset();
   sbT=table({el:document.getElementById('sbTable'),pager:document.getElementById('sbPager'),pageSize:50,rows:sbRows,sort:{k:'di',dir:1},onRow:boxDetail,cols:[
-    {k:'di',lab:'İlçe',num:false,get:r=>r.di*1000+r.no,html:r=>esc(DLAB(DISTS[r.di]))},{k:'no',lab:'No',num:true},{k:'belL',lab:'Belediye'},{k:'loc',lab:'Mahalle/Köy'},
+    {k:'di',lab:'İlçe',num:false,get:r=>r.di*1000+r.no,html:r=>esc(DLAB(DISTS[r.di]))},{k:'no',lab:'No',num:true},{k:'belL',lab:'Belediye'},{k:'loc',lab:'Mahalle/Köy',wrap:true},
     {k:'reg',lab:'Kayıtlı',num:true,fmt:fmt},{k:'voted',lab:'Oy kul.',num:true,fmt:fmt},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v),style:(r,v)=>v>100?'background:#fde8e8;font-weight:600':''},
     {k:'invr',lab:'Geçersiz',num:true,fmt:v=>pct(v)},{k:'lead',lab:'Birinci',html:r=>leadH(r)},{k:'margin',lab:'Fark',num:true,fmt:(v,r)=>r.tie?'Eşit':nf1.format(v)},...shareCols]});
   document.getElementById('sbCsv').onclick=()=>csv('sandik_sonuclari.csv',[['İlçe',r=>DISTS[r.di]],['Sandık No',r=>r.no],['Belediye',r=>r.belL],['Mahalle/Köy',r=>r.loc],['Kayıtlı',r=>r.reg],['Oy kullanan',r=>r.voted],['Geçerli pusula',r=>r.valid],['Geçersiz pusula',r=>r.inv],...P.map((p,j)=>[p+' mühür',r=>r.mu[j]]),...P.map((p,j)=>[p+' %',r=>r.sh[j].toFixed(2)]),['Birinci',r=>r.lead]],sbT.rows());
@@ -358,12 +358,12 @@ function renderDikkat(){
   const over=B.filter(b=>b.voted>b.reg);
   const noLoc=B.filter(b=>!b.bel);
   const noSeal=NAT.valid-NAT.sm;
-  const mini=(title,hint,list,cols)=>`<div class="card"><h3>${title}</h3>${hint?`<div class="hint">${hint}</div>`:''}<div class="tw"><table class="dk"><thead><tr><th>Sandık</th><th>Yer</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${list.map(b=>`<tr class="click" data-k="${b.k}"><td>${esc(DLAB(DISTS[b.di]))} ${b.no}</td><td>${esc(b.loc)} <span class="muted small">${esc(b.belL)}</span></td>${cols.map(c=>`<td class="n">${c[1](b)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const mini=(title,hint,list,cols)=>`<div class="card"><h3>${title}</h3>${hint?`<div class="hint">${hint}</div>`:''}<div class="tw"><table class="dk"><thead><tr><th>Sandık</th><th>Yer</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${list.map(b=>`<tr class="click" data-k="${b.k}"><td>${esc(DLAB(DISTS[b.di]))} ${b.no}</td><td class="wr">${esc(b.loc)} <span class="muted small">${esc(b.belL)}</span></td>${cols.map(c=>`<td class="n">${c[1](b)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   const big=B.filter(b=>b.sm>=50);
   const html=
    `<div class="note warn"><b>Kayıtlı seçmenden fazla oy kullanılan ${over.length} sandık var.</b> ${over.map(b=>`${esc(DLAB(DISTS[b.di]))} ${b.no} (${esc(b.loc)}): ${fmt(b.reg)} kayıtlı, ${fmt(b.voted)} oy kullanan — katılım ${pct(b.turn)}`).join('; ')}. Bu sandıklarda başka yerde kayıtlı görevlilerin oy kullanması ya da veri girişi farkı olabilir; resmi tutanakla karşılaştırılması önerilir.</div>`+
    `<div class="note">Geçerli Oy Pusulası Sayısı ile partilerin mühür toplamı arasındaki fark: <b>${fmt(noSeal)}</b> (${fmt(NAT.valid)} − ${fmt(NAT.sm)}). Konum bilgisi bulunamayan sandık: ${noLoc.map(b=>esc(DLAB(DISTS[b.di]))+' '+b.no).join(', ')} (yerel seçim çıktılarında yer almıyor).</div>`+
-   `<div class="grid g2">`+
+   `<div class="grid g2 mid">`+
    mini('Geçersiz oy oranı en yüksek 10 sandık','',B.slice().sort((a,b)=>b.invr-a.invr).slice(0,10),[['Oy kul.',b=>fmt(b.voted)],['Geçersiz',b=>fmt(b.inv)],['Oran',b=>pct(b.invr)]])+
    mini('Katılımı en düşük 10 sandık','',B.slice().sort((a,b)=>a.turn-b.turn).slice(0,10),[['Kayıtlı',b=>fmt(b.reg)],['Oy kul.',b=>fmt(b.voted)],['Katılım',b=>pct(b.turn)]])+
    mini('Katılımı en yüksek 10 sandık','',B.slice().sort((a,b)=>b.turn-a.turn).slice(0,10),[['Kayıtlı',b=>fmt(b.reg)],['Oy kul.',b=>fmt(b.voted)],['Katılım',b=>pct(b.turn)]])+
@@ -552,7 +552,7 @@ function unitPage(kind){
     {k:'sec',lab:'İkinci',get:r=>r.sec?r.sec.n:'',html:r=>r.sec?esc(titleCase(r.sec.n)):'—'},{k:'mg',lab:'Fark (oy)',num:true,fmt:(v,r)=>r.sec?fmt(v):'—'},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},{k:'nbox',lab:'Sandık',num:true}]
    : [
     {k:'d',lab:'İlçe',get:r=>r.d,html:r=>esc(DLAB(DISTS[r.d]))},{k:'bel',lab:'Belediye'},{k:'mah',lab:'Mahalle/Köy'},{k:'nc',lab:'Aday',num:true},
-    {k:'top',lab:'En çok oy alan 4 aday',get:r=>r.s[0].n,html:r=>r.s.slice(0,4).map(x=>esc(titleCase(x.n))).join(', ')},
+    {k:'top',lab:'En çok oy alan 4 aday',wrap:true,get:r=>r.s[0].n,html:r=>r.s.slice(0,4).map(x=>esc(titleCase(x.n))).join(', ')},
     {k:'gap',lab:'4.–5. fark',num:true,get:r=>r.gap==null?9e9:r.gap,html:(v,r)=>''},{k:'turn',lab:'Katılım',num:true,fmt:v=>pct(v)},{k:'nbox',lab:'Sandık',num:true}];
   if(kind==='ih') cols[5].html=r=>r.gap==null?'<span class="muted">—</span>':r.gap===0?'<b style="color:#a12a2a">Eşit</b>':fmt(r.gap);
   const t=table({el:document.getElementById(P_+'Table'),pager:document.getElementById(P_+'Pager'),pageSize:50,rows:flt,sort:{k:'d',dir:1},onRow:r=>unitDetail(r,kind),cols});
