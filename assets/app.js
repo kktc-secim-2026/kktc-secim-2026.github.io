@@ -203,6 +203,7 @@ function candDetail(c){
 
 // ---------- GENEL ----------
 function renderGenel(){
+  renderPerMv();
   const o=D.official;
   const k=[["Kayıtlı seçmen",fmt(NAT.reg),""],["Oy kullanan",fmt(NAT.voted),"katılım "+pct(NAT.turn,2)],["Geçerli pusula",fmt(NAT.valid),""],["Geçersiz pusula",fmt(NAT.inv),pct(NAT.invr,2)+" oy kullananın"],["Sandık",fmt(B.length),"tamamı açıldı"],["Aday",fmt(NC),"8 parti + 7 bağımsız"]];
   document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
@@ -240,7 +241,7 @@ function renderIlce(){
   chips.innerHTML=DISTS.map((d,i)=>`<button data-i="${i}" class="${i===curDist?'on':''}">${esc(DLAB(d))}</button>`).join('');
   chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{curDist=+b.dataset.i; renderIlce();});
   const a=byDist[curDist], d=DISTS[curDist];
-  document.getElementById('distKpis').innerHTML=[["Sandık",fmt(a.n),""],["Kayıtlı seçmen",fmt(a.reg),""],["Katılım",pct(a.turn),"ülke "+pct(NAT.turn)],["Geçersiz",pct(a.invr),"ülke "+pct(NAT.invr)],["Milletvekili",D.seats[d],""],["Birinci parti",esc(plab(a.lead)),"fark "+nf1.format(a.margin)+" puan"]]
+  document.getElementById('distKpis').innerHTML=[["Sandık",fmt(a.n),""],["Kayıtlı seçmen",fmt(a.reg),""],["Katılım",pct(a.turn),"ülke "+pct(NAT.turn)],["Geçersiz",pct(a.invr),"ülke "+pct(NAT.invr)],["Milletvekili",D.seats[d],"1 milletvekili / "+fmt(Math.round(a.reg/D.seats[d]))+" kayıtlı seçmen"],["Birinci parti",esc(plab(a.lead)),"fark "+nf1.format(a.margin)+" puan"]]
     .map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
   document.getElementById('distBarsTitle').textContent=DLAB(d)+' — parti desteği';
   hbars(document.getElementById('distBars'),P.map((p,j)=>({lab:pill(p),val:a.sh[j],mark:natSh[j],color:COL[p],txt:pct(a.sh[j]),tip:`<b>${esc(PNAME[p])}</b><br>${fmt(a.mu[j])} mühür · ${pct(a.sh[j],2)}<br>Ülke: ${pct(natSh[j],2)}`})).sort((x,y)=>y.val-x.val),{max:50});
@@ -285,6 +286,19 @@ function renderKale(){
   const mk=list=>list.map(r=>({lab:esc(r.name),labPlain:r.name+' — '+r.bel,val:r.sh[j],mark:natSh[j],color:COL[kaleP],txt:pct(r.sh[j]),tip:`<b>${esc(r.name)}</b> · ${esc(r.bel)}<br>${esc(plab(kaleP))}: ${pct(r.sh[j],2)} (${fmt(r.mu[j])} / ${fmt(r.sm)})<br>Ülke: ${pct(natSh[j],2)}`}));
   hbars(document.getElementById('kaleTop'),mk(s.slice(0,15)),{max:mx});
   hbars(document.getElementById('kaleBot'),mk(s.slice(-15).reverse()),{max:mx});
+}
+
+function renderPerMv(){
+  const S=DISTS.reduce((x,d)=>x+D.seats[d],0), nat=NAT.reg/S;
+  const rows=DISTS.map((d,i)=>{const r=byDist[i].reg, m=D.seats[d], per=r/m; return {i,d,reg:r,m,per,per10k:m/r*10000,regSh:r/NAT.reg*100,mSh:m/S*100,dev:(per/nat-1)*100};});
+  document.getElementById('perMvHint').innerHTML=`Ülke geneli: ${fmt(NAT.reg)} kayıtlı seçmen ÷ ${S} milletvekili = <b>${fmt(Math.round(nat))}</b> kayıtlı seçmen. Kesikli çizgi bu ortalamayı gösterir. Milletvekili sayıları resmi ilçe cetvellerinden, kayıtlı seçmen sayıları sandık sonuçlarından alındı.`;
+  hbars(document.getElementById('perMvBars'),rows.slice().sort((x,y)=>y.per-x.per).map(r=>({lab:esc(DLAB(r.d)),labPlain:DLAB(r.d),val:r.per,color:'var(--accent2)',txt:`${fmt(Math.round(r.per))}`,tip:`<b>${esc(DLAB(r.d))}</b><br>${fmt(r.reg)} kayıtlı seçmen ÷ ${r.m} milletvekili = ${fmt(Math.round(r.per))}<br>Ülke ortalaması: ${fmt(Math.round(nat))}`})),{thr:nat,max:Math.max(...rows.map(r=>r.per))*1.08});
+  table({el:document.getElementById('perMvTable'),rows:()=>rows,sort:{k:'per',dir:-1},cols:[
+    {k:'d',lab:'İlçe',get:r=>r.i,html:r=>esc(DLAB(r.d))},{k:'reg',lab:'Kayıtlı seçmen',num:true,fmt:fmt},{k:'m',lab:'Milletvekili',num:true},
+    {k:'per',lab:'Milletvekili başına kayıtlı seçmen',num:true,fmt:v=>fmt(Math.round(v))},
+    {k:'per10k',lab:'10.000 kayıtlı seçmen başına milletvekili',num:true,fmt:v=>nf2.format(v)},
+    {k:'regSh',lab:'Kayıtlı seçmen payı',num:true,fmt:v=>pct(v)},{k:'mSh',lab:'Milletvekili payı',num:true,fmt:v=>pct(v)},
+    {k:'dev',lab:'Ülke ortalamasından fark',num:true,fmt:v=>(v>0?'+':'')+nf1.format(v)+'%'}]});
 }
 
 // ---------- SANDIK ----------
