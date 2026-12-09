@@ -682,11 +682,48 @@ document.querySelectorAll('#grp button').forEach(b=>b.onclick=()=>{ location.has
 document.getElementById('p-one-cikanlar').addEventListener('click',e=>{const a=e.target.closest('a.cl'); if(a){e.preventDefault(); candDetail(C[+a.dataset.c]);}});
 document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); history.replaceState(null,'','#'+a.dataset.p); go();}));
 addEventListener('hashchange',go);
-const doPrint=onlyDrawer=>{ document.body.classList.toggle('print-drawer',!!onlyDrawer); try{ window.print(); }catch(e){} };
+const doPrint=onlyDrawer=>{ document.body.classList.remove('print-card'); document.body.classList.toggle('print-drawer',!!onlyDrawer); try{ window.print(); }catch(e){} };
 document.getElementById('printBtn').onclick=()=>doPrint(false);
 document.getElementById('drPrint').onclick=()=>doPrint(true);
 addEventListener('afterprint',()=>document.body.classList.remove('print-drawer'));
-addEventListener('beforeprint',()=>{ if(!document.body.classList.contains('print-drawer')&&drawer.classList.contains('on')) document.body.classList.add('print-drawer'); });
+addEventListener('beforeprint',()=>{ const bc=document.body.classList; if(bc.contains('print-card')&&Date.now()-_pcTs>5000){ bc.remove('print-card'); printArea.innerHTML=''; } if(!bc.contains('print-drawer')&&!bc.contains('print-card')&&drawer.classList.contains('on')) bc.add('print-drawer'); });
+// ---------- tek kart yazdırma ----------
+const printArea=document.getElementById('printArea'); let _pcTs=0;
+function cardContext(card){
+  const parts=[];
+  if(card.closest('#drawer')){
+    const h=drBody.querySelector('h2'), e=drBody.querySelector('.eyebrow');
+    if(h) parts.push('<b>'+esc(h.textContent.trim())+'</b>'); if(e) parts.push(esc(e.textContent.trim()));
+  } else {
+    const sec=card.closest('section.page'); if(!sec) return '';
+    const tab=document.querySelector('#tabs a.on'), h=sec.querySelector('h2');
+    const grp=document.querySelector('#grp button.on');
+    parts.push('<b>'+esc((h?h.textContent:(tab?tab.textContent:'')).trim())+'</b>');
+    if(grp&&!h) parts.push(esc(grp.textContent.replace('🔍','').trim()));
+    const bh=sec.querySelector('#bulCard .bulhead'); if(bh&&sec.contains(card)) parts.push(esc(bh.querySelector('h2').textContent)+' — '+esc(bh.querySelector('.eyebrow').textContent));
+    sec.querySelectorAll('.ctrl select').forEach(sel=>{ if(sel.closest('.card')&&!sel.closest('.card').contains(card)) return; const o=sel.options[sel.selectedIndex]; if(!o||sel.value==='') return; const l=sel.previousElementSibling&&sel.previousElementSibling.tagName==='LABEL'?sel.previousElementSibling.textContent+': ':''; parts.push(esc(l+o.textContent)); });
+  }
+  return parts.join(' · ');
+}
+function printCard(card){
+  const c=card.cloneNode(true); c.querySelectorAll('.cpr').forEach(b=>b.remove());
+  c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  const src=card.querySelectorAll('select'), dst=c.querySelectorAll('select'); src.forEach((x,i)=>{ if(dst[i]) dst[i].value=x.value; });
+  printArea.innerHTML=`<div class="pctx">${cardContext(card)}</div>`; printArea.appendChild(c);
+  document.body.classList.remove('print-drawer'); document.body.classList.add('print-card'); _pcTs=Date.now();
+  try{ window.print(); }catch(e){}
+}
+addEventListener('afterprint',()=>{ document.body.classList.remove('print-card'); printArea.innerHTML=''; });
+function decorateCards(){
+  document.querySelectorAll('main .card, #drawer .card').forEach(card=>{
+    if(card.querySelector(':scope>.cpr')||card.querySelector('.bulhead')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='cpr'; b.textContent='🖨 Yazdır'; b.title='Yalnızca bu bölümü yazdır'; b.setAttribute('aria-label','Yalnızca bu bölümü yazdır');
+    b.onclick=e=>{ e.stopPropagation(); printCard(card); };
+    card.insertBefore(b,card.firstChild);
+  });
+}
+let _dq=0; new MutationObserver(()=>{ if(_dq) return; _dq=requestAnimationFrame(()=>{ _dq=0; decorateCards(); }); }).observe(document.body,{childList:true,subtree:true});
+decorateCards();
 go();
 }
 })();
