@@ -31,7 +31,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="eyebrow">KKTC · 6 Aralık 2026</div>
+  <div class="toprow"><div class="eyebrow">KKTC · 6 Aralık 2026</div><button class="prbtn" id="printBtn" type="button" title="Sadece açık olan sayfayı yazdırır">🖨 Yazdır</button></div>
   <h1>KKTC 6 Aralık 2026 Seçim Sonuçları — Sandık Bazında Raporlar</h1>
   <div class="sub" id="subline">998 sandık · Yüksek Mahkeme Bilgi İşlem Merkezi PDF çıktılarından derlendi</div>
   <div class="asof" id="asof"><b>Veri tarihi: 7 Aralık 2026.</b> Sayılar Yüksek Mahkeme Bilgi İşlem Merkezi'nin bu tarihli çıktılarındandır; Yüksek Seçim Kurulu kesin sonuçları ilan ettiğinde değişiklik olabilir.</div>
@@ -162,7 +162,7 @@
     <input type="search" id="adQ" placeholder="Aday ara…">
     <button class="dl" id="adCsv">CSV indir / kopyala</button>
   </div>
-  <div class="tw"><table id="adTable"></table></div>
+  <div class="tw tall"><table id="adTable"></table></div>
   <div class="pager" id="adPager"></div>
 </section>
 
@@ -266,7 +266,7 @@
 </footer>
 
 <div id="tip"></div>
-<div id="drawer"><div class="panel"><button class="close" id="drClose" aria-label="Kapat">✕</button><div id="drBody"></div></div></div>
+<div id="drawer"><div class="panel"><button class="close" id="drClose" aria-label="Kapat">✕</button><button class="close pr" id="drPrint" type="button" title="Bu ayrıntıyı yazdır">🖨 Yazdır</button><div id="drBody"></div></div></div>
 
 <script id="data" type="application/json" data-src="data/data.json"></script>
 <script id="ydata" type="application/json" data-src="data/yerel.json"></script>
