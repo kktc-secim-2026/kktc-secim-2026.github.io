@@ -43,6 +43,7 @@
     <a href="#yer" data-p="yer">Belediye &amp; Mahalle/Köy</a>
     <a href="#sandik" data-p="sandik">Sandıklar</a>
     <a href="#aday" data-p="aday">Adaylar</a>
+    <a href="#mvler" data-p="mvler">Milletvekilleri</a>
     <a href="#tercih" data-p="tercih">Tercih Analizi</a>
     <a href="#dikkat" data-p="dikkat">Dikkat Çekenler</a>
     <a href="#yontem" data-p="yontem">Veri &amp; Yöntem</a>
@@ -154,6 +155,22 @@
 </section>
 
 <!-- ADAY -->
+<section class="page" id="p-mvler">
+  <h2>Seçilen milletvekilleri</h2>
+  <p class="lead">Yaş, eğitim ve milletvekilliği dönemi bilgileri Yenidüzen'in 10 Aralık 2026 tarihli <a href="https://www.yeniduzen.com/meslekleri-egitimleri-ve-deneyimleri-202614h.htm" target="_blank" rel="noopener">“Meslekleri, eğitimleri ve deneyimleri”</a> derlemesindeki özgeçmişlerden özetlendi. Tercih oyları sandık sonuçlarındandır.</p>
+  <div class="kpis" id="mvKpis"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Milletvekilliği dönemine göre</h3><div class="hint">2026 seçimi dahil kaçıncı dönemi olduğu.</div><div id="mvTermBars"></div></div>
+    <div class="card"><h3>Yaş grubuna göre</h3><div class="hint">Yaş = 2026 − doğum yılı.</div><div id="mvAgeBars"></div></div>
+  </div>
+  <div class="card"><h3>Milletvekilleri</h3>
+    <div class="hint"><b>Yaş:</b> 2026 − doğum yılı; özgeçmişlerde doğum günü olmadığı için bir yaş küçük olabilir. <b>Dönem:</b> özgeçmişte seçildiği yazan milletvekilliği seçimleri (ara seçimler dahil) + 2026. Bir satıra tıklayınca adayın tercih oyu ayrıntısı açılır.</div>
+    <div class="ctrl"><label>İlçe</label><select id="mvD"></select><input type="search" id="mvQ" placeholder="İsim, eğitim ara…"></div>
+    <div class="tw"><table id="mvTable"></table></div>
+    <div class="hint" id="mvNotes" style="margin-top:8px"></div>
+  </div>
+</section>
+
 <section class="page" id="p-aday">
   <h2>Adaylar</h2>
   <p class="lead">Aynı partinin bütün adayları eşit mühür oyu aldığı için parti içi sıralamayı tercih oyu belirler. "Sıra değişimi", pusula sırasına göre kaç basamak yükseldiğini (+) ya da düştüğünü (−) gösterir. Bir adaya tıklayınca tercih oylarının nereden geldiği açılır. "Sıra" sütunu tablonun o anki sıralamasına göre (varsayılan: tercih oyu) adayın yerini gösterir; eşitlikte tercih oyu belirler. Arama yaptığında sıra değişmez; parti/ilçe filtresi seçersen o grup içindeki sırayı verir.</p>

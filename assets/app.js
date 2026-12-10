@@ -186,6 +186,7 @@ function candDetail(c){
   const grp = c.p!=='BAĞ'? groups[c.p+'|'+c.d] : null;
   openDrawer(`<div class="eyebrow muted small">${esc(PNAME[c.p])} · ${esc(DLAB(DISTS[c.d]))} listesi · pusula sırası ${c.o}</div>
     <h2>${esc(titleCase(c.n))} ${c.el?'<span class="tag-el">Seçildi</span>':''}</h2>
+    ${(()=>{const b=c.el&&BIO.get(c.p+'|'+c.n); return b?`<div class="note small" style="margin:4px 0 12px"><b>Yaş:</b> ${b.age} · <b>Eğitim:</b> ${b.edu?esc(b.edu):'özgeçmişte yok'} · <b>Milletvekilliği:</b> ${b.term}. dönemi${b.note?' ('+esc(b.note)+')':''} · <a href="${BIO_SRC}" target="_blank" rel="noopener">kaynak</a></div>`:'';})()}
     <div class="kpis">
       <div class="kpi"><div class="l">Tercih oyu</div><div class="v">${fmt(c.t)}</div><div class="s">genel ${pct(c.gen,2)} · ilçesinde ${pct(c.ilce,2)}</div></div>
       ${c.p!=='BAĞ'?`<div class="kpi"><div class="l">Mühür oyu</div><div class="v">${fmt(c.mu)}</div></div>
@@ -299,6 +300,35 @@ function renderPerMv(){
     {k:'per10k',lab:'10.000 kayıtlı seçmen başına milletvekili',num:true,fmt:v=>nf2.format(v)},
     {k:'regSh',lab:'Kayıtlı seçmen payı',num:true,fmt:v=>pct(v)},{k:'mSh',lab:'Milletvekili payı',num:true,fmt:v=>pct(v)},
     {k:'dev',lab:'Ülke ortalamasından fark',num:true,fmt:v=>(v>0?'+':'')+nf1.format(v)+'%'}]});
+}
+
+// ---------- MİLLETVEKİLLERİ ----------
+const BIO_SRC='https://www.yeniduzen.com/meslekleri-egitimleri-ve-deneyimleri-202614h.htm';
+const BIO=new Map([["SILA USAR İNCİRLİ", "CTP", 1972, "Tıp (Hacettepe), nöroloji uzmanlığı", 3, ""], ["DEVRİM BARÇIN", "CTP", 1982, "İktisat (İstanbul Ü.), hukuk (UKÜ), işletme y. lisans (LAÜ)", 2, ""], ["SAMİ ÖZUSLU", "CTP", 1968, "Basın yayın, y. lisans (Ege Ü.)", 2, "2023 ara seçimi dahil"], ["DOĞUŞ DERYA", "CTP", 1978, "Siyaset bilimi (İstanbul Ü.), sosyoloji y. lisans (Boğaziçi), doktora (Kıbrıs Ü.)", 4, ""], ["EMİNE DİZDARLI", "CTP", 1959, "Hukuk (Londra Guildhall)", 1, ""], ["ÜRÜN SOLYALI", "CTP", 1983, "Hukuk (DAÜ), y. lisans (İngiltere)", 2, ""], ["FİLİZ BESİM", "CTP", 1965, "Diş hekimliği, çene cerrahisi ihtisası (Ankara Ü.)", 2, ""], ["OLGUN AMCAOĞLU", "UBP", 1966, "İşletme (Anadolu AÖF)", 3, "Özgeçmişte yazmayan 2022 seçimi eklendi"], ["FAİZ SUCUOĞLU", "UBP", 1961, "Tıp (Çapa), kadın doğum uzmanlığı", 4, ""], ["HASAN TAÇOY", "UBP", 1963, "Ekonomi ve siyasal bilimler (Wisconsin, ABD)", 8, ""], ["SADIK GARDİYANOĞLU", "UBP", 1977, "Mimarlık (YDÜ)", 2, ""], ["ALİŞAN ŞAN", "UBP", 1978, "Banka finans (DAÜ)", 2, ""], ["AHMET SAVAŞAN", "UBP", 1977, "Mühendislik, y. lisans, doktora (YDÜ), doçent", 2, ""], ["ZEKİ ÇELER", "TDP", 1981, "Siyaset bilimi ve kamu yönetimi (DAÜ)", 3, ""], ["EDA YENEN", "YDP", 1994, "Okul öncesi öğretmenliği (YDÜ), y. lisans, doktora", 1, ""], ["HASAN TOSUNOĞLU", "DP", 1969, "İnşaat yönetimi (GAÜ)", 2, ""], ["ASIM AKANSOY", "CTP", 1967, "İktisat (Anadolu), y. lisans devam ediyor (DAÜ)", 4, ""], ["ERKUT ŞAHALİ", "CTP", 1973, "Halkla ilişkiler (Marmara), lisansüstü (Manchester vd.)", 4, ""], ["TEBERRÜKEN ULUÇAY", "CTP", 1966, "Ekonomi (Gazi Ü.), y. lisans (DAÜ)", 6, ""], ["ŞİFA ÇOLAKOĞLU", "CTP", 1972, "Müzik öğretmenliği (Marmara)", 2, ""], ["AYŞEGÜL BAYBARS", "CTP", 1981, "Hukuk, AB hukuku y. lisans (Marmara)", 3, "Önceki dönemler Halkın Partisi'nden"], ["MİNE KARACA", "CTP", 1979, "Bilgisayar enformatik (DAÜ), kamu yönetimi (Anadolu)", 1, ""], ["OĞUZHAN HASİPOĞLU", "UBP", 1974, "Hukuk (İstanbul Ü.), deniz hukuku y. lisans (Southampton)", 3, ""], ["DURSUN OĞUZ", "UBP", 1966, "İşletme (Anadolu), eğitim yönetimi y. lisans (YDÜ)", 4, ""], ["SUNAT ATUN", "UBP", 1973, "Ekonomi (Leicester), iki y. lisans (Nantes, Plymouth)", 5, ""], ["HÜSEYİN ÇAVUŞ", "UBP", 1979, "Turizm ve otel işletmeciliği (DAÜ)", 2, ""], ["TACAN REYNAR", "TDP", 1982, "Hukuk, kamu hukuku y. lisans (DAÜ)", 1, ""], ["TALİP ATALAY", "YDP", 1968, "İlahiyat, y. lisans, doktora (Selçuk), profesör", 2, "Önceki dönem Lefkoşa'dan"], ["ONGUN TALAT", "CTP", 1983, "Hukuk (DAÜ)", 2, ""], ["MEHMET KALE KİŞİ", "CTP", 1984, "Hukuk (DAÜ), AB hukuku y. lisans (Essex)", 1, ""], ["FAZİLET ÖZDENEFE", "CTP", 1980, "Hukuk (Warwick)", 4, ""], ["FİKRİ TOROS", "CTP", 1962, "İşletme (Salford)", 3, ""], ["JALE REFİK ROGERS", "CTP", 1977, "Biyokimya (Maine), moleküler genetik doktora (Cornell)", 3, "Önceki dönemler Halkın Partisi'nden"], ["TUNÇ ADANIR", "CTP", 1966, "Mimarlık, y. lisans (İTÜ)", 1, ""], ["KUTLU EVREN", "UBP", 1957, "İşletme ve turizm (Hacettepe)", 5, ""], ["ÜNAL ÜSTEL", "UBP", 1955, "Diş hekimliği (İstanbul Ü.)", 9, "1991 ara seçimi dahil; özgeçmişte yazmayan 1998 ve 2003 seçimleri eklendi"], ["HASAN KÜÇÜK", "UBP", 1977, "Matematik öğretmenliği, y. lisans, doktora (DAÜ)", 2, ""], ["ÖZDEMİR BEROVA", "UBP", 1968, "Tıp (Trakya), genel cerrahi uzmanlığı", 4, ""], ["AYŞE ÖZTABAY", "TDP", 1981, "Hukuk (DAÜ)", 1, ""], ["MEHMET TUNÇTÜRK", "YDP", 1990, "Psikolojik danışmanlık ve rehberlik (GAÜ)", 1, ""], ["ASLI MURAT", "CTP", 1985, "Hukuk (İstanbul Ü.), insan hakları hukuku y. lisans (Bilgi)", 1, ""], ["ARMAĞAN CANDAN", "CTP", 1975, "Siyaset bilimi (Boğaziçi), y. lisans (Middlesex)", 4, ""], ["ALİ PİLLİ", "UBP", 1955, "Tıp (Çukurova), iç hastalıkları uzmanlığı", 4, ""], ["FİDE KÜRŞAT", "CTP", 1981, "Radyo-TV-sinema, y. lisans (DAÜ)", 2, ""], ["HAMİT CANER", "CTP", 1964, "Kimya (ODTÜ), y. lisans, doktora (DAÜ), doçent", 1, ""], ["BİRAY HAMZAOĞULLARI", "CTP", 1962, "", 4, ""], ["YASEMİ ÖZTÜRK", "UBP", 1974, "Hukuk (YDÜ), siyaset ve kamu yönetimi y. lisans (LAÜ)", 3, ""], ["NAZIM ÇAVUŞOĞLU", "UBP", 1965, "Türk dili ve edebiyatı (Atatürk Ü.), y. lisans (GAÜ)", 7, ""], ["SALAHİ ŞAHİNER", "CTP", 1980, "Bilgisayar mühendisliği (ODTÜ)", 3, ""], ["AYTAÇ ÇALUDA", "UBP", 1968, "", 2, ""]].map(([n,p,y,e,t,note])=>[p+'|'+n,{y,age:2026-y,edu:e,term:t,note}]));
+let mvT=null;
+function renderMvler(){
+  if(mvT) return;
+  const rows=D.elected.map(e=>{const c=C.find(c=>c.p===e.p&&c.n===e.n), b=BIO.get(e.p+'|'+e.n); return {c,n:e.n,p:e.p,di:c.d,age:b.age,edu:b.edu,term:b.term,note:b.note,t:c.t};});
+  const ages=rows.map(r=>r.age), minA=Math.min(...ages), maxA=Math.max(...ages);
+  const nm=l=>l.map(r=>titleCase(r.n)).join(', ');
+  const first=rows.filter(r=>r.term===1);
+  document.getElementById('mvKpis').innerHTML=[["Milletvekili",rows.length,""],["Ortalama yaş",nf1.format(ages.reduce((a,b)=>a+b,0)/rows.length),""],["En genç",minA,esc(nm(rows.filter(r=>r.age===minA)))],["En yaşlı",maxA,esc(nm(rows.filter(r=>r.age===maxA)))],["İlk kez seçilen",first.length,"2026'da ilk dönemi"],["En çok dönem",Math.max(...rows.map(r=>r.term)),esc(nm(rows.filter(r=>r.term===Math.max(...rows.map(x=>x.term)))))]]
+    .map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
+  const tmax=Math.max(...rows.map(r=>r.term)), tc=[];
+  for(let k=1;k<=tmax;k++){const l=rows.filter(r=>r.term===k); if(l.length) tc.push({lab:k===1?'1. dönem (ilk kez)':k+'. dönem',labPlain:k+'. dönem',val:l.length,color:'var(--accent2)',txt:l.length+' kişi',tip:esc(nm(l))});}
+  hbars(document.getElementById('mvTermBars'),tc,{max:Math.max(...tc.map(x=>x.val))*1.1});
+  const ag=[[30,39],[40,49],[50,59],[60,69],[70,99]].map(([a,b])=>{const l=rows.filter(r=>r.age>=a&&r.age<=b); return {lab:b===99?'70 ve üstü':a+'–'+b,labPlain:a+'-'+b,val:l.length,color:'var(--accent2)',txt:l.length+' kişi',tip:esc(nm(l))||'—'};});
+  hbars(document.getElementById('mvAgeBars'),ag,{max:Math.max(...ag.map(x=>x.val))*1.1});
+  document.getElementById('mvD').innerHTML=opt(DISTS.map((d,i)=>[i,DLAB(d)]),'Tümü');
+  const fold2=s=>String(s).toLocaleLowerCase('tr-TR');
+  const filt=()=>{const q=fold2(document.getElementById('mvQ').value.trim()), d=document.getElementById('mvD').value; return rows.filter(r=>(d===''||r.di===+d)&&(!q||fold2(r.n+' '+r.edu+' '+DISTS[r.di]+' '+r.p).includes(q)));};
+  document.getElementById('mvD').onchange=()=>mvT.reset(); document.getElementById('mvQ').oninput=()=>mvT.reset();
+  const noted=rows.filter(r=>r.note);
+  mvT=table({el:document.getElementById('mvTable'),rows:filt,sort:{k:'t',dir:-1},onRow:r=>candDetail(r.c),cols:[
+    {k:'n',lab:'Milletvekili',html:r=>esc(titleCase(r.n))+(r.note?` <sup class="muted" title="${esc(r.note)}">${noted.indexOf(r)+1}</sup>`:'')},{k:'p',lab:'Parti',html:r=>pill(r.p)},{k:'di',lab:'İlçe',html:r=>esc(DLAB(DISTS[r.di]))},
+    {k:'age',lab:'Yaş',num:true},{k:'edu',lab:'Eğitim',wrap:true,html:r=>r.edu?esc(r.edu):'<span class="muted">özgeçmişte yok</span>'},
+    {k:'term',lab:'Dönem',num:true,fmt:v=>v+'.'},{k:'t',lab:'Tercih oyu',num:true,fmt:fmt}]});
+  document.getElementById('mvNotes').innerHTML=noted.map((r,i)=>`<sup>${i+1}</sup> ${esc(titleCase(r.n))}: ${esc(r.note)}.`).join('<br>')+`<br>Kaynak: <a href="${BIO_SRC}" target="_blank" rel="noopener">Yenidüzen, “Meslekleri, eğitimleri ve deneyimleri”, 10 Aralık 2026</a>.`;
 }
 
 // ---------- SANDIK ----------
@@ -679,7 +709,7 @@ function renderBul(arg){
 const DOC_TITLE=document.title;
 
 // ---------- router ----------
-const R={bul:()=>{},'y-ozet':renderYOzet,'y-one':()=>{},'y-baskan':renderYBaskan,'y-meclis':renderYMeclis,'y-muhtar':renderYMuhtar,'y-ihtiyar':renderYIhtiyar,'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,yontem:renderYontem}, done={};
+const R={bul:()=>{},'y-ozet':renderYOzet,'y-one':()=>{},'y-baskan':renderYBaskan,'y-meclis':renderYMeclis,'y-muhtar':renderYMuhtar,'y-ihtiyar':renderYIhtiyar,'one-cikanlar':()=>{},genel:renderGenel,ilce:renderIlce,yer:renderYer,sandik:renderSandik,aday:renderAday,tercih:renderTercih,dikkat:renderDikkat,mvler:renderMvler,yontem:renderYontem}, done={};
 function go(){
   const id0=(location.hash||'#genel').slice(1); const isBul=id0==='bul'||id0.startsWith('bul/'); const id=isBul?'bul':id0; const p=R[id]?id:'genel';
   document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
